@@ -1,0 +1,3089 @@
+===================================================
+==                                               ==
+==         Experimental Test Results             ==
+==                                               ==
+===================================================
+
+
+
+
+
+test# uname -a
+NetBSD test 10.0 NetBSD 10.0 (GENERIC) #0: Thu Mar 28 08:33:33 UTC 2024  mkrepro@mkrepro.NetBSD.org:/usr/src/sys/arch/amd64/compile/GENERIC amd64
+test# gcc -v
+Using built-in specs.
+COLLECT_GCC=gcc
+COLLECT_LTO_WRAPPER=/usr/libexec/lto-wrapper
+Target: x86_64--netbsd
+Configured with: /usr/src/tools/gcc/../../external/gpl3/gcc/dist/configure --target=x86_64--netbsd --enable-long-long --enable-threads --with-bugurl=http://www.NetBSD.org/support/send-pr.html --with-pkgversion='NetBSD nb2 20230710' --with-system-zlib --without-isl --enable-__cxa_atexit --enable-libstdcxx-time=rt --enable-libstdcxx-threads --with-diagnostics-color=auto-if-env --with-tune=nocona --with-default-libstdcxx-abi=new --with-mpc-lib=/var/obj/mknative/amd64-x86_64/usr/src/external/lgpl3/mpc/lib/libmpc --with-mpfr-lib=/var/obj/mknative/amd64-x86_64/usr/src/external/lgpl3/mpfr/lib/libmpfr --with-gmp-lib=/var/obj/mknative/amd64-x86_64/usr/src/external/lgpl3/gmp/lib/libgmp --with-mpc-include=/usr/src/external/lgpl3/mpc/dist/src --with-mpfr-include=/usr/src/external/lgpl3/mpfr/dist/src --with-gmp-include=/usr/src/external/lgpl3/gmp/lib/libgmp/arch/x86_64 --enable-tls --disable-multilib --disable-libstdcxx-pch --build=x86_64--netbsd --host=x86_64--netbsd --with-sysroot=/var/obj/mknative/amd64-x86_64/usr/src/destdir.amd64
+Thread model: posix
+Supported LTO compression algorithms: zlib
+gcc version 10.5.0 (nb3 20231008) 
+test# 
+
+
+test# wld
+Witchcraft Compiler Collection (WCC) version:0.0.11    (18:09:10 Sep 15 2025)
+
+Usage: wld <-l|--libify> [-n|--no-init] [-s|--strip-symbol-versions] [-N|--no-bind-now] [-S|--use-segments] file
+
+Options:
+    --libify (-l)                         Transform executable into shared library.
+    --no-init (-n)                        Remove constructors and desctructors from output library.
+    --no-bind-now (-N)                    Remove BIND_NOW flag from output library.
+    --strip-symbol-versions (-s)          Strip symbol versions from output library.
+    --use-segments (-S)                   Process binary using segments rather than sections
+test# wsh --version
+Witchcraft Compiler Collection (WCC) version:0.0.11    (18:42:38 Sep 15 2025)
+test# 
+
+
+
+
+test# cat Makefile
+all::
+	gcc loader.c -o loader
+
+apache-relink::
+	cd apache_relink && make && make test
+
+complex:
+	./complex.sh
+
+bsd-test:
+	rm -f exec.log
+	time ./test_bsd
+	grep Load ./exec.log |wc -l
+
+
+chrome-test:
+	cp /usr/pkg/lib/chromium/chrome .
+	wld --libify --no-init ./chrome
+	./loader ./chrome
+
+test# make apache-relink
+cd apache_relink && make && make test
+cp /usr/pkg/sbin/httpd ./apache2.so
+wld -ls ./apache2.so
+gcc  -W -Wall ap2loglevel.c -o ap2loglevel -lc ./apache2.so -Wl,-rpath=`pwd`
+./ap2loglevel info
+log level: 6
+test# make complex
+./complex.sh
+        0.00 real         0.00 user         0.00 sys
+Loading of Library successful
+        0.00 real         0.00 user         0.00 sys
+Loading of Library successful
+        0.00 real         0.00 user         0.00 sys
+Loading of Library successful
+test# make chrome-test
+cp /usr/pkg/lib/chromium/chrome .
+wld --libify --no-init ./chrome
+./loader ./chrome
+Loading of Library successful
+test# 
+
+test# make bsd-test
+rm -f exec.log
+time ./test_bsd
+-- /sbin/amrctl
+Loading of Library successful
+-- /sbin/apmlabel
+Loading of Library successful
+-- /sbin/atactl
+Loading of Library successful
+-- /sbin/badsect
+Loading of Library successful
+-- /sbin/bioctl
+Loading of Library successful
+-- /sbin/blkdiscard
+Loading of Library successful
+-- /sbin/blocklistctl
+Loading of Library successful
+-- /sbin/blocklistd
+Loading of Library successful
+-- /sbin/brconfig
+Loading of Library successful
+-- /sbin/canconfig
+Loading of Library successful
+-- /sbin/ccdconfig
+Loading of Library successful
+-- /sbin/cgdconfig
+Loading of Library successful
+-- /sbin/chown
+Loading of Library successful
+-- /sbin/clri
+Loading of Library successful
+-- /sbin/devpubd
+Loading of Library successful
+-- /sbin/dhcpcd
+Loading of Library successful
+-- /sbin/disklabel
+Loading of Library successful
+-- /sbin/dkctl
+Loading of Library successful
+-- /sbin/dkscan_bsdlabel
+Loading of Library successful
+-- /sbin/dmctl
+Loading of Library successful
+-- /sbin/dmesg
+Loading of Library successful
+-- /sbin/dmsetup
+Loading of Library successful
+-- /sbin/drvctl
+Loading of Library successful
+-- /sbin/dump
+Loading of Library successful
+-- /sbin/dump_lfs
+Loading of Library successful
+-- /sbin/fdisk
+Loading of Library successful
+-- /sbin/fdiscard
+Loading of Library successful
+-- /sbin/fsck
+Loading of Library successful
+-- /sbin/fsck_ext2fs
+Loading of Library successful
+-- /sbin/fsck_ffs
+Loading of Library successful
+-- /sbin/fsck_lfs
+Loading of Library successful
+-- /sbin/fsck_msdos
+Loading of Library successful
+-- /sbin/fsck_udf
+Loading of Library successful
+-- /sbin/fsck_v7fs
+Loading of Library successful
+-- /sbin/fsdb
+Loading of Library successful
+-- /sbin/fsirand
+Loading of Library successful
+-- /sbin/gpt
+Loading of Library successful
+-- /sbin/halt
+Loading of Library successful
+-- /sbin/ifconfig
+Loading of Library successful
+-- /sbin/init
+Loading of Library successful
+-- /sbin/ipf
+Loading of Library successful
+-- /sbin/iscsictl
+Loading of Library successful
+-- /sbin/iscsid
+Loading of Library successful
+-- /sbin/luactl
+Loading of Library successful
+-- /sbin/lvm
+Loading of Library successful
+-- /sbin/mbrlabel
+Loading of Library successful
+-- /sbin/mknod
+Loading of Library successful
+-- /sbin/modload
+Loading of Library successful
+-- /sbin/modstat
+Loading of Library successful
+-- /sbin/modunload
+Loading of Library successful
+-- /sbin/mount
+Loading of Library successful
+-- /sbin/mount_ados
+Loading of Library successful
+-- /sbin/mount_autofs
+Loading of Library successful
+-- /sbin/newfs
+Loading of Library successful
+-- /sbin/mount_cd9660
+Loading of Library successful
+-- /sbin/mount_chfs
+Loading of Library successful
+-- /sbin/mount_efs
+Loading of Library successful
+-- /sbin/mount_ext2fs
+Loading of Library successful
+-- /sbin/mount_fdesc
+Loading of Library successful
+-- /sbin/mount_ffs
+Loading of Library successful
+-- /sbin/mount_filecore
+Loading of Library successful
+-- /sbin/mount_hfs
+Loading of Library successful
+-- /sbin/mount_kernfs
+Loading of Library successful
+-- /sbin/mount_lfs
+Loading of Library successful
+-- /sbin/mount_mfs
+Loading of Library successful
+-- /sbin/mount_msdos
+Loading of Library successful
+-- /sbin/mount_nfs
+Loading of Library successful
+-- /sbin/mount_nilfs
+Loading of Library successful
+-- /sbin/mount_ntfs
+Loading of Library successful
+-- /sbin/mount_null
+Loading of Library successful
+-- /sbin/mount_overlay
+Loading of Library successful
+-- /sbin/mount_portal
+Loading of Library successful
+-- /sbin/mount_procfs
+Loading of Library successful
+-- /sbin/mount_ptyfs
+Loading of Library successful
+-- /sbin/mount_puffs
+Loading of Library successful
+-- /sbin/mount_qemufwcfg
+Loading of Library successful
+-- /sbin/mount_sysvbfs
+Loading of Library successful
+-- /sbin/mount_tmpfs
+Loading of Library successful
+-- /sbin/mount_udf
+Loading of Library successful
+-- /sbin/mount_ufs
+Loading of Library successful
+-- /sbin/mount_umap
+Loading of Library successful
+-- /sbin/mount_union
+Loading of Library successful
+-- /sbin/mount_v7fs
+Loading of Library successful
+-- /sbin/mount_zfs
+Loading of Library successful
+-- /sbin/newfs_ext2fs
+Loading of Library successful
+-- /sbin/newfs_lfs
+Loading of Library successful
+-- /sbin/newfs_msdos
+Loading of Library successful
+-- /sbin/newfs_sysvbfs
+Loading of Library successful
+-- /sbin/newfs_udf
+Loading of Library successful
+-- /sbin/newfs_v7fs
+Loading of Library successful
+-- /sbin/npfctl
+Loading of Library successful
+-- /sbin/nvmectl
+Loading of Library successful
+-- /sbin/pdisk
+Loading of Library successful
+-- /sbin/pfctl
+Loading of Library successful
+-- /sbin/pflogd
+Loading of Library successful
+-- /sbin/pfs
+Loading of Library successful
+-- /sbin/ping
+Loading of Library successful
+-- /sbin/ping6
+Loading of Library successful
+-- /sbin/poweroff
+Loading of Library successful
+-- /sbin/pppoectl
+Loading of Library successful
+-- /sbin/raidctl
+Loading of Library successful
+-- /sbin/rcorder
+Loading of Library successful
+-- /sbin/rdump
+Loading of Library successful
+-- /sbin/zfs
+Loading of Library successful
+-- /sbin/rdump_lfs
+Loading of Library successful
+-- /sbin/reboot
+Loading of Library successful
+-- /sbin/resize_ffs
+Loading of Library successful
+-- /sbin/resize_lfs
+Loading of Library successful
+-- /sbin/restore
+Loading of Library successful
+-- /sbin/rndctl
+Loading of Library successful
+-- /sbin/route
+Loading of Library successful
+-- /sbin/routed
+Loading of Library successful
+-- /sbin/rrestore
+Loading of Library successful
+-- /sbin/rump.cgdconfig
+Loading of Library successful
+-- /sbin/rump.ifconfig
+Loading of Library successful
+-- /sbin/rump.modload
+Loading of Library successful
+-- /sbin/rump.modstat
+Loading of Library successful
+-- /sbin/rump.modunload
+Loading of Library successful
+-- /sbin/rump.ping
+Loading of Library successful
+-- /sbin/rump.ping6
+Loading of Library successful
+-- /sbin/rump.raidctl
+Loading of Library successful
+-- /sbin/rump.route
+Loading of Library successful
+-- /sbin/rump.sysctl
+Loading of Library successful
+-- /sbin/savecore
+Loading of Library successful
+-- /sbin/scan_ffs
+Loading of Library successful
+-- /sbin/scan_lfs
+Loading of Library successful
+-- /sbin/scsictl
+Loading of Library successful
+-- /sbin/setkey
+Loading of Library successful
+-- /sbin/swapctl
+Loading of Library successful
+-- /sbin/shutdown
+Loading of Library successful
+-- /sbin/slattach
+Loading of Library successful
+-- /sbin/svhlabel
+Loading of Library successful
+-- /sbin/swapon
+Loading of Library successful
+-- /sbin/sysctl
+Loading of Library successful
+-- /sbin/tbrconfig
+Loading of Library successful
+-- /sbin/ttyflags
+Loading of Library successful
+-- /sbin/tunefs
+Loading of Library successful
+-- /sbin/umbctl
+Loading of Library successful
+-- /sbin/umount
+Loading of Library successful
+-- /sbin/veriexecctl
+Loading of Library successful
+-- /sbin/wdogctl
+Loading of Library successful
+-- /sbin/wsconsctl
+Loading of Library successful
+-- /sbin/zpool
+Loading of Library successful
+-- /usr/sbin/ac
+Loading of Library successful
+-- /usr/sbin/accton
+Loading of Library successful
+-- /usr/sbin/acpidump
+Loading of Library successful
+-- /usr/sbin/altqd
+Loading of Library successful
+-- /usr/sbin/altqstat
+Loading of Library successful
+-- /usr/sbin/amd
+Loading of Library successful
+-- /usr/sbin/amldb
+Loading of Library successful
+-- /usr/sbin/amq
+Loading of Library successful
+-- /usr/sbin/arp
+Loading of Library successful
+-- /usr/sbin/authpf
+Loading of Library successful
+-- /usr/sbin/automount
+Loading of Library successful
+-- /usr/sbin/automountd
+Loading of Library successful
+-- /usr/sbin/autounmountd
+Loading of Library successful
+-- /usr/sbin/bootpd
+Loading of Library successful
+-- /usr/sbin/bootpef
+Loading of Library successful
+-- /usr/sbin/bootpgw
+Loading of Library successful
+-- /usr/sbin/bootptest
+Loading of Library successful
+-- /usr/sbin/bta2dpd
+Loading of Library successful
+-- /usr/sbin/btattach
+Loading of Library successful
+-- /usr/sbin/btconfig
+Loading of Library successful
+-- /usr/sbin/btdevctl
+Loading of Library successful
+-- /usr/sbin/bthcid
+Loading of Library successful
+-- /usr/sbin/btpand
+Loading of Library successful
+-- /usr/sbin/catman
+Loading of Library successful
+-- /usr/sbin/chat
+Loading of Library successful
+-- /usr/sbin/chroot
+Loading of Library successful
+-- /usr/sbin/cnwctl
+Loading of Library successful
+-- /usr/sbin/cpuctl
+Loading of Library successful
+-- /usr/sbin/crash
+Loading of Library successful
+-- /usr/sbin/cron
+Loading of Library successful
+-- /usr/sbin/dbsym
+Loading of Library successful
+-- /usr/sbin/ddns-confgen
+Loading of Library successful
+-- /usr/sbin/dev_mkdb
+Loading of Library successful
+-- /usr/sbin/dhcpd
+Loading of Library successful
+-- /usr/sbin/dhcrelay
+Loading of Library successful
+-- /usr/sbin/diskpart
+Loading of Library successful
+-- /usr/sbin/dnssec-cds
+Loading of Library successful
+-- /usr/sbin/dnssec-dsfromkey
+Loading of Library successful
+-- /usr/sbin/dnssec-importkey
+Loading of Library successful
+-- /usr/sbin/dnssec-keyfromlabel
+Loading of Library successful
+-- /usr/sbin/dnssec-keygen
+Loading of Library successful
+-- /usr/sbin/dnssec-revoke
+Loading of Library successful
+-- /usr/sbin/dnssec-settime
+Loading of Library successful
+-- /usr/sbin/dnssec-signzone
+Loading of Library successful
+-- /usr/sbin/dnssec-verify
+Loading of Library successful
+-- /usr/sbin/dtrace
+Loading of Library successful
+-- /usr/sbin/dumpfs
+Loading of Library successful
+-- /usr/sbin/dumplfs
+Loading of Library successful
+-- /usr/sbin/edquota
+Loading of Library successful
+-- /usr/sbin/envstat
+Loading of Library successful
+-- /usr/sbin/extattrctl
+Loading of Library successful
+-- /usr/sbin/faithd
+Loading of Library successful
+-- /usr/sbin/fixmount
+Loading of Library successful
+-- /usr/sbin/flashctl
+Loading of Library successful
+-- /usr/sbin/fsinfo
+Loading of Library successful
+-- /usr/sbin/fssconfig
+Loading of Library successful
+-- /usr/sbin/fstyp
+Loading of Library successful
+-- /usr/sbin/ftp-proxy
+Loading of Library successful
+-- /usr/sbin/fusermount
+Loading of Library successful
+-- /usr/sbin/fwctl
+Loading of Library successful
+-- /usr/sbin/getencstat
+Loading of Library successful
+-- /usr/sbin/gpioctl
+Loading of Library successful
+-- /usr/sbin/group
+Loading of Library successful
+-- /usr/sbin/groupadd
+Loading of Library successful
+-- /usr/sbin/groupdel
+Loading of Library successful
+-- /usr/sbin/groupinfo
+Loading of Library successful
+-- /usr/sbin/groupmod
+Loading of Library successful
+-- /usr/sbin/hdaudioctl
+Loading of Library successful
+-- /usr/sbin/hlfsd
+Loading of Library successful
+-- /usr/sbin/hostapd
+Loading of Library successful
+-- /usr/sbin/hostapd_cli
+Loading of Library successful
+-- /usr/sbin/hprop
+Loading of Library successful
+-- /usr/sbin/i2cscan
+Loading of Library successful
+-- /usr/sbin/ifmcstat
+Loading of Library successful
+-- /usr/sbin/ifwatchd
+Loading of Library successful
+-- /usr/sbin/inetd
+Loading of Library successful
+-- /usr/sbin/installboot
+Loading of Library successful
+-- /usr/sbin/intrctl
+Loading of Library successful
+-- /usr/sbin/iopctl
+Loading of Library successful
+-- /usr/sbin/iostat
+Loading of Library successful
+-- /usr/sbin/ip6addrctl
+Loading of Library successful
+-- /usr/sbin/ipfs
+Loading of Library successful
+-- /usr/sbin/ipfstat
+Loading of Library successful
+-- /usr/sbin/ipftest
+Loading of Library successful
+-- /usr/sbin/ipmon
+Loading of Library successful
+-- /usr/sbin/ipnat
+Loading of Library successful
+-- /usr/sbin/ippool
+Loading of Library successful
+-- /usr/sbin/ipresend
+Loading of Library successful
+-- /usr/sbin/iprop-log
+Loading of Library successful
+-- /usr/sbin/ipsend
+Loading of Library successful
+-- /usr/sbin/iptest
+Loading of Library successful
+-- /usr/sbin/irdaattach
+Loading of Library successful
+-- /usr/sbin/iscsi-initiator
+Loading of Library successful
+-- /usr/sbin/iscsi-target
+Loading of Library successful
+-- /usr/sbin/isibootd
+Loading of Library successful
+-- /usr/sbin/iwictl
+Loading of Library successful
+-- /usr/sbin/kadmin
+Loading of Library successful
+-- /usr/sbin/kcm
+Loading of Library successful
+-- /usr/sbin/kdc
+Loading of Library successful
+-- /usr/sbin/kdigest
+Loading of Library successful
+-- /usr/sbin/kimpersonate
+Loading of Library successful
+-- /usr/sbin/kstash
+Loading of Library successful
+-- /usr/sbin/ktutil
+Loading of Library successful
+-- /usr/sbin/lastlogin
+Loading of Library successful
+-- /usr/sbin/ldpd
+Loading of Library successful
+-- /usr/sbin/link
+Loading of Library successful
+-- /usr/sbin/lockstat
+Loading of Library successful
+-- /usr/sbin/lpc
+Loading of Library successful
+-- /usr/sbin/lpd
+Loading of Library successful
+-- /usr/sbin/lptest
+Loading of Library successful
+-- /usr/sbin/mailwrapper
+Loading of Library successful
+-- /usr/sbin/makedbm
+Loading of Library successful
+-- /usr/sbin/makefs
+Loading of Library successful
+-- /usr/sbin/makemandb
+Loading of Library successful
+-- /usr/sbin/map-mbone
+Loading of Library successful
+-- /usr/sbin/mdconfig
+Loading of Library successful
+-- /usr/sbin/mdnsd
+Loading of Library successful
+-- /usr/sbin/mdsetimage
+Loading of Library successful
+-- /usr/sbin/mk-amd-map
+Loading of Library successful
+-- /usr/sbin/mkalias
+Loading of Library successful
+-- /usr/sbin/mknetid
+Loading of Library successful
+-- /usr/sbin/mld6query
+Loading of Library successful
+-- /usr/sbin/mlxctl
+Loading of Library successful
+-- /usr/sbin/mmcformat
+Loading of Library successful
+-- /usr/sbin/mopchk
+Loading of Library successful
+-- /usr/sbin/mopcopy
+Loading of Library successful
+-- /usr/sbin/mopd
+Loading of Library successful
+-- /usr/sbin/mopprobe
+Loading of Library successful
+-- /usr/sbin/moptrace
+Loading of Library successful
+-- /usr/sbin/mount_9p
+Loading of Library successful
+-- /usr/sbin/mountd
+Loading of Library successful
+-- /usr/sbin/mount_psshfs
+Loading of Library successful
+-- /usr/sbin/mount_sysctlfs
+Loading of Library successful
+-- /usr/sbin/moused
+Loading of Library successful
+-- /usr/sbin/mrinfo
+Loading of Library successful
+-- /usr/sbin/mrouted
+Loading of Library successful
+-- /usr/sbin/mscdlabel
+Loading of Library successful
+-- /usr/sbin/mtrace
+Loading of Library successful
+-- /usr/sbin/mtree
+Loading of Library successful
+-- /usr/sbin/named
+Loading of Library successful
+-- /usr/sbin/named-checkconf
+Loading of Library successful
+-- /usr/sbin/named-checkzone
+Loading of Library successful
+-- /usr/sbin/named-journalprint
+Loading of Library successful
+-- /usr/sbin/named-rrchecker
+Loading of Library successful
+-- /usr/sbin/ncdcs
+Loading of Library successful
+-- /usr/sbin/ndbootd
+Loading of Library successful
+-- /usr/sbin/ndp
+Loading of Library successful
+-- /usr/sbin/netgroup_mkdb
+Loading of Library successful
+-- /usr/sbin/nfsd
+Loading of Library successful
+-- /usr/sbin/npfd
+Loading of Library successful
+-- /usr/sbin/npftest
+Loading of Library successful
+-- /usr/sbin/nsec3hash
+Loading of Library successful
+-- /usr/sbin/ntp-keygen
+Loading of Library successful
+-- /usr/sbin/ntpd
+Loading of Library successful
+-- /usr/sbin/ntpdate
+Loading of Library successful
+-- /usr/sbin/ntpdc
+Loading of Library successful
+-- /usr/sbin/ntpq
+Loading of Library successful
+-- /usr/sbin/ntptime
+Loading of Library successful
+-- /usr/sbin/nvmmctl
+Loading of Library successful
+-- /usr/sbin/omshell
+Loading of Library successful
+-- /usr/sbin/pac
+Loading of Library successful
+-- /usr/sbin/paxctl
+Loading of Library successful
+-- /usr/sbin/pcictl
+Loading of Library successful
+-- /usr/sbin/perfused
+Loading of Library successful
+-- /usr/sbin/pkg_add
+Loading of Library successful
+-- /usr/sbin/pkg_admin
+Loading of Library successful
+-- /usr/sbin/pkg_create
+Loading of Library successful
+-- /usr/sbin/pkg_delete
+Loading of Library successful
+-- /usr/sbin/pkg_info
+Loading of Library successful
+-- /usr/sbin/plainrsa-gen
+Loading of Library successful
+-- /usr/sbin/postalias
+Loading of Library successful
+-- /usr/sbin/postcat
+Loading of Library successful
+-- /usr/sbin/postconf
+Loading of Library successful
+-- /usr/sbin/postdrop
+Loading of Library successful
+-- /usr/sbin/postfix
+Loading of Library successful
+-- /usr/sbin/postkick
+Loading of Library successful
+-- /usr/sbin/postlock
+Loading of Library successful
+-- /usr/sbin/postlog
+Loading of Library successful
+-- /usr/sbin/postmap
+Loading of Library successful
+-- /usr/sbin/postmulti
+Loading of Library successful
+-- /usr/sbin/postqueue
+Loading of Library successful
+-- /usr/sbin/powerd
+Loading of Library successful
+-- /usr/sbin/postsuper
+Loading of Library successful
+-- /usr/sbin/posttls-finger
+Loading of Library successful
+-- /usr/sbin/pppd
+Loading of Library successful
+-- /usr/sbin/pppdump
+Loading of Library successful
+-- /usr/sbin/pppstats
+Loading of Library successful
+-- /usr/sbin/psrset
+Loading of Library successful
+-- /usr/sbin/pstat
+Loading of Library successful
+-- /usr/sbin/pwd_mkdb
+Loading of Library successful
+-- /usr/sbin/quot
+Loading of Library successful
+-- /usr/sbin/quotacheck
+Loading of Library successful
+-- /usr/sbin/quotadump
+Loading of Library successful
+-- /usr/sbin/quotaoff
+Loading of Library successful
+-- /usr/sbin/quotaon
+Loading of Library successful
+-- /usr/sbin/quotarestore
+Loading of Library successful
+-- /usr/sbin/racoon
+Loading of Library successful
+-- /usr/sbin/racoonctl
+Loading of Library successful
+-- /usr/sbin/rarpd
+Loading of Library successful
+-- /usr/sbin/rbootd
+Loading of Library successful
+-- /usr/sbin/rdate
+Loading of Library successful
+-- /usr/sbin/repquota
+Loading of Library successful
+-- /usr/sbin/revnetgroup
+Loading of Library successful
+-- /usr/sbin/rip6query
+Loading of Library successful
+-- /usr/sbin/rmt
+Loading of Library successful
+-- /usr/sbin/rndc
+Loading of Library successful
+-- /usr/sbin/rndc-confgen
+Loading of Library successful
+-- /usr/sbin/route6d
+Loading of Library successful
+-- /usr/sbin/rpcapd
+Loading of Library successful
+-- /usr/sbin/rpc.bootparamd
+Loading of Library successful
+-- /usr/sbin/rpc.lockd
+Loading of Library successful
+-- /usr/sbin/rpc.pcnfsd
+Loading of Library successful
+-- /usr/sbin/rpc.statd
+Loading of Library successful
+-- /usr/sbin/rpc.yppasswdd
+Loading of Library successful
+-- /usr/sbin/rpcbind
+Loading of Library successful
+-- /usr/sbin/rtadvd
+Loading of Library successful
+-- /usr/sbin/rtquery
+Loading of Library successful
+-- /usr/sbin/rump.arp
+Loading of Library successful
+-- /usr/sbin/rump.envstat
+Loading of Library successful
+-- /usr/sbin/rump.fssconfig
+Loading of Library successful
+-- /usr/sbin/rump.ndp
+Loading of Library successful
+-- /usr/sbin/rump.powerd
+Loading of Library successful
+-- /usr/sbin/rump.rtadvd
+Loading of Library successful
+-- /usr/sbin/rump.traceroute
+Loading of Library successful
+-- /usr/sbin/rump_cd9660
+Loading of Library successful
+-- /usr/sbin/rump_efs
+Loading of Library successful
+-- /usr/sbin/rump_ext2fs
+Loading of Library successful
+-- /usr/sbin/rump_ffs
+Loading of Library successful
+-- /usr/sbin/rump_hfs
+Loading of Library successful
+-- /usr/sbin/rump_lfs
+Loading of Library successful
+-- /usr/sbin/rump_msdos
+Loading of Library successful
+-- /usr/sbin/rump_nfs
+Loading of Library successful
+-- /usr/sbin/rump_ntfs
+Loading of Library successful
+-- /usr/sbin/rump_syspuffs
+Loading of Library successful
+-- /usr/sbin/rump_sysvbfs
+Loading of Library successful
+-- /usr/sbin/rump_tmpfs
+Loading of Library successful
+-- /usr/sbin/rump_udf
+Loading of Library successful
+-- /usr/sbin/rump_v7fs
+Loading of Library successful
+-- /usr/sbin/rwhod
+Loading of Library successful
+-- /usr/sbin/sa
+Loading of Library successful
+-- /usr/sbin/schedctl
+Loading of Library successful
+-- /usr/sbin/screenblank
+Loading of Library successful
+-- /usr/sbin/sdpd
+Loading of Library successful
+-- /usr/sbin/services_mkdb
+Loading of Library successful
+-- /usr/sbin/sesd
+Loading of Library successful
+-- /usr/sbin/setencstat
+Loading of Library successful
+-- /usr/sbin/setobjstat
+Loading of Library successful
+-- /usr/sbin/sliplogin
+Loading of Library successful
+-- /usr/sbin/slstats
+Loading of Library successful
+-- /usr/sbin/sntp
+Loading of Library successful
+-- /usr/sbin/spray
+Loading of Library successful
+-- /usr/sbin/srtconfig
+Loading of Library successful
+-- /usr/sbin/sshd
+Loading of Library successful
+-- /usr/sbin/stdethers
+Loading of Library successful
+-- /usr/sbin/stdhosts
+Loading of Library successful
+-- /usr/sbin/sti
+Loading of Library successful
+-- /usr/sbin/sunlabel
+Loading of Library successful
+-- /usr/sbin/sysinst
+Loading of Library successful
+-- /usr/sbin/syslogd
+Loading of Library successful
+-- /usr/sbin/tcpdchk
+Loading of Library successful
+-- /usr/sbin/tcpdmatch
+Loading of Library successful
+-- /usr/sbin/tcpdrop
+Loading of Library successful
+-- /usr/sbin/tcpdump
+Loading of Library successful
+-- /usr/sbin/timed
+Loading of Library successful
+-- /usr/sbin/timedc
+Loading of Library successful
+-- /usr/sbin/tprof
+Loading of Library successful
+-- /usr/sbin/traceroute
+Loading of Library successful
+-- /usr/sbin/traceroute6
+Loading of Library successful
+-- /usr/sbin/trpt
+Loading of Library successful
+-- /usr/sbin/tsig-keygen
+Loading of Library successful
+-- /usr/sbin/unbound
+Loading of Library successful
+-- /usr/sbin/unbound-anchor
+Loading of Library successful
+-- /usr/sbin/unbound-checkconf
+Loading of Library successful
+-- /usr/sbin/unbound-control
+Loading of Library successful
+-- /usr/sbin/unlink
+Loading of Library successful
+-- /usr/sbin/usbdevs
+Loading of Library successful
+-- /usr/sbin/user
+Loading of Library successful
+-- /usr/sbin/useradd
+Loading of Library successful
+-- /usr/sbin/userdel
+Loading of Library successful
+-- /usr/sbin/userinfo
+Loading of Library successful
+-- /usr/sbin/usermod
+Loading of Library successful
+-- /usr/sbin/veriexecgen
+Loading of Library successful
+-- /usr/sbin/vipw
+Loading of Library successful
+-- /usr/sbin/vnconfig
+Loading of Library successful
+-- /usr/sbin/vndconfig
+Loading of Library successful
+-- /usr/sbin/wakeonlan
+Loading of Library successful
+-- /usr/sbin/wg-keygen
+Loading of Library successful
+-- /usr/sbin/wgconfig
+Loading of Library successful
+-- /usr/sbin/wiconfig
+Loading of Library successful
+-- /usr/sbin/wire-test
+Loading of Library successful
+-- /usr/sbin/wlanctl
+Loading of Library successful
+-- /usr/sbin/wpa_cli
+Loading of Library successful
+-- /usr/sbin/wpa_passphrase
+Loading of Library successful
+-- /usr/sbin/wpa_supplicant
+Loading of Library successful
+-- /usr/sbin/wsconscfg
+Loading of Library successful
+-- /usr/sbin/wsfontload
+Loading of Library successful
+-- /usr/sbin/wsmoused
+Loading of Library successful
+-- /usr/sbin/wsmuxctl
+Loading of Library successful
+-- /usr/sbin/ypbind
+Loading of Library successful
+-- /usr/sbin/yppoll
+Loading of Library successful
+-- /usr/sbin/yppush
+Loading of Library successful
+-- /usr/sbin/ypserv
+Loading of Library successful
+-- /usr/sbin/ypset
+Loading of Library successful
+-- /usr/sbin/yptest
+Loading of Library successful
+-- /usr/sbin/ypxfr
+Loading of Library successful
+-- /usr/sbin/zdb
+Loading of Library successful
+-- /usr/sbin/zdump
+Loading of Library successful
+-- /usr/sbin/zic
+Loading of Library successful
+-- /usr/sbin/gspa
+Loading of Library successful
+-- /usr/sbin/kgmon
+Loading of Library successful
+-- /bin/[
+Loading of Library successful
+-- /bin/cat
+Loading of Library successful
+-- /bin/chio
+Loading of Library successful
+-- /bin/chmod
+Loading of Library successful
+-- /bin/cp
+Loading of Library successful
+-- /bin/cpio
+Loading of Library successful
+-- /bin/csh
+Loading of Library successful
+-- /bin/date
+Loading of Library successful
+-- /bin/dd
+Loading of Library successful
+-- /bin/df
+Loading of Library successful
+-- /bin/domainname
+Loading of Library successful
+-- /bin/echo
+Loading of Library successful
+-- /bin/ed
+Loading of Library successful
+-- /bin/expr
+Loading of Library successful
+-- /bin/getfacl
+Loading of Library successful
+-- /bin/hostname
+Loading of Library successful
+-- /bin/kill
+Loading of Library successful
+-- /bin/ksh
+Loading of Library successful
+-- /bin/ln
+Loading of Library successful
+-- /bin/ls
+Loading of Library successful
+-- /bin/mkdir
+Loading of Library successful
+-- /bin/mt
+Loading of Library successful
+-- /bin/mv
+Loading of Library successful
+-- /bin/pax
+Loading of Library successful
+-- /bin/ps
+Loading of Library successful
+-- /bin/pwd
+Loading of Library successful
+-- /bin/rcmd
+Loading of Library successful
+-- /bin/rcp
+Loading of Library successful
+-- /bin/rm
+Loading of Library successful
+-- /bin/rmdir
+Loading of Library successful
+-- /bin/rump.dd
+Loading of Library successful
+-- /bin/setfacl
+Loading of Library successful
+-- /bin/sh
+Loading of Library successful
+-- /bin/sleep
+Loading of Library successful
+-- /bin/stty
+Loading of Library successful
+-- /bin/sync
+Loading of Library successful
+-- /bin/tar
+Loading of Library successful
+-- /bin/test
+Loading of Library successful
+-- /usr/bin/agrep
+Loading of Library successful
+-- /usr/bin/aiomixer
+Loading of Library successful
+-- /usr/bin/apply
+Loading of Library successful
+-- /usr/bin/apropos
+Loading of Library successful
+-- /usr/bin/arpaname
+Loading of Library successful
+-- /usr/bin/at
+Loading of Library successful
+-- /usr/bin/atf-config
+Loading of Library successful
+-- /usr/bin/atf-report
+Loading of Library successful
+-- /usr/bin/atf-run
+Loading of Library successful
+-- /usr/bin/atf-sh
+Loading of Library successful
+-- /usr/bin/atf-version
+Loading of Library successful
+-- /usr/bin/atq
+Loading of Library successful
+-- /usr/bin/atrm
+Loading of Library successful
+-- /usr/bin/audiocfg
+Loading of Library successful
+-- /usr/bin/audioctl
+Loading of Library successful
+-- /usr/bin/audioplay
+Loading of Library successful
+-- /usr/bin/audiorecord
+Loading of Library successful
+-- /usr/bin/awk
+Loading of Library successful
+-- /usr/bin/banner
+Loading of Library successful
+-- /usr/bin/base64
+Loading of Library successful
+-- /usr/bin/basename
+Loading of Library successful
+-- /usr/bin/batch
+Loading of Library successful
+-- /usr/bin/bc
+Loading of Library successful
+-- /usr/bin/bdes
+Loading of Library successful
+-- /usr/bin/biff
+Loading of Library successful
+-- /usr/bin/bthset
+Loading of Library successful
+-- /usr/bin/btkey
+Loading of Library successful
+-- /usr/bin/btpin
+Loading of Library successful
+-- /usr/bin/bunzip2
+Loading of Library successful
+-- /usr/bin/bzcat
+Loading of Library successful
+-- /usr/bin/bzip2
+Loading of Library successful
+-- /usr/bin/bzip2recover
+Loading of Library successful
+-- /usr/bin/cal
+Loading of Library successful
+-- /usr/bin/calendar
+Loading of Library successful
+-- /usr/bin/cap_mkdb
+Loading of Library successful
+-- /usr/bin/cdplay
+Loading of Library successful
+-- /usr/bin/chflags
+Loading of Library successful
+-- /usr/bin/chfn
+Loading of Library successful
+-- /usr/bin/chpass
+Loading of Library successful
+-- /usr/bin/chsh
+Loading of Library successful
+-- /usr/bin/ci
+Loading of Library successful
+-- /usr/bin/cksum
+Loading of Library successful
+-- /usr/bin/cmp
+Loading of Library successful
+-- /usr/bin/co
+Loading of Library successful
+-- /usr/bin/col
+Loading of Library successful
+-- /usr/bin/colcrt
+Loading of Library successful
+-- /usr/bin/colrm
+Loading of Library successful
+-- /usr/bin/column
+Loading of Library successful
+-- /usr/bin/comm
+Loading of Library successful
+-- /usr/bin/compress
+Loading of Library successful
+-- /usr/bin/cpp
+Loading of Library successful
+-- /usr/bin/crontab
+Loading of Library successful
+-- /usr/bin/csplit
+Loading of Library successful
+-- /usr/bin/ctags
+Loading of Library successful
+-- /usr/bin/cu
+Loading of Library successful
+-- /usr/bin/cut
+Loading of Library successful
+-- /usr/bin/db
+Loading of Library successful
+-- /usr/bin/dc
+Loading of Library successful
+-- /usr/bin/delv
+Loading of Library successful
+-- /usr/bin/deroff
+Loading of Library successful
+-- /usr/bin/diff
+Loading of Library successful
+-- /usr/bin/diff3
+Loading of Library successful
+-- /usr/bin/dig
+Loading of Library successful
+-- /usr/bin/dirname
+Loading of Library successful
+-- /usr/bin/dns-sd
+Loading of Library successful
+-- /usr/bin/du
+Loading of Library successful
+-- /usr/bin/egrep
+Loading of Library successful
+-- /usr/bin/eject
+Loading of Library successful
+-- /usr/bin/ekermit
+Loading of Library successful
+-- /usr/bin/env
+Loading of Library successful
+-- /usr/bin/error
+Loading of Library successful
+-- /usr/bin/ex
+Loading of Library successful
+-- /usr/bin/expand
+Loading of Library successful
+-- /usr/bin/fdformat
+Loading of Library successful
+-- /usr/bin/fgrep
+Loading of Library successful
+-- /usr/bin/fido2-assert
+Loading of Library successful
+-- /usr/bin/fido2-cred
+Loading of Library successful
+-- /usr/bin/fido2-token
+Loading of Library successful
+-- /usr/bin/file
+Loading of Library successful
+-- /usr/bin/fincore
+Loading of Library successful
+-- /usr/bin/find
+Loading of Library successful
+-- /usr/bin/finger
+Loading of Library successful
+-- /usr/bin/flock
+Loading of Library successful
+-- /usr/bin/fmt
+Loading of Library successful
+-- /usr/bin/fold
+Loading of Library successful
+-- /usr/bin/from
+Loading of Library successful
+-- /usr/bin/fsplit
+Loading of Library successful
+-- /usr/bin/fstat
+Loading of Library successful
+-- /usr/bin/ftp
+Loading of Library successful
+-- /usr/bin/gcpp
+Loading of Library successful
+-- /usr/bin/gdbserver
+Loading of Library successful
+-- /usr/bin/gencat
+Loading of Library successful
+-- /usr/bin/getaddrinfo
+Loading of Library successful
+-- /usr/bin/getcap
+Loading of Library successful
+-- /usr/bin/getconf
+Loading of Library successful
+-- /usr/bin/getent
+Loading of Library successful
+-- /usr/bin/getextattr
+Loading of Library successful
+-- /usr/bin/getopt
+Loading of Library successful
+-- /usr/bin/grep
+Loading of Library successful
+-- /usr/bin/groups
+Loading of Library successful
+-- /usr/bin/gsstool
+Loading of Library successful
+-- /usr/bin/gunzip
+Loading of Library successful
+-- /usr/bin/gzcat
+Loading of Library successful
+-- /usr/bin/gzip
+Loading of Library successful
+-- /usr/bin/head
+Loading of Library successful
+-- /usr/bin/hesinfo
+Loading of Library successful
+-- /usr/bin/hexdump
+Loading of Library successful
+-- /usr/bin/host
+Loading of Library successful
+-- /usr/bin/hxtool
+Loading of Library successful
+-- /usr/bin/iasl
+Loading of Library successful
+-- /usr/bin/iconv
+Loading of Library successful
+-- /usr/bin/id
+Loading of Library successful
+-- /usr/bin/ident
+Loading of Library successful
+-- /usr/bin/indent
+Loading of Library successful
+-- /usr/bin/info
+Loading of Library successful
+-- /usr/bin/infocmp
+Loading of Library successful
+-- /usr/bin/innetgr
+Loading of Library successful
+-- /usr/bin/install
+Loading of Library successful
+-- /usr/bin/install-info
+Loading of Library successful
+-- /usr/bin/ioctlprint
+Loading of Library successful
+-- /usr/bin/ipcrm
+Loading of Library successful
+-- /usr/bin/ipcs
+Loading of Library successful
+-- /usr/bin/join
+Loading of Library successful
+-- /usr/bin/jot
+Loading of Library successful
+-- /usr/bin/kcc
+Loading of Library successful
+-- /usr/bin/kdestroy
+Loading of Library successful
+-- /usr/bin/kdump
+Loading of Library successful
+-- /usr/bin/kgetcred
+Loading of Library successful
+-- /usr/bin/kinit
+Loading of Library successful
+-- /usr/bin/klist
+Loading of Library successful
+-- /usr/bin/kpasswd
+Loading of Library successful
+-- /usr/bin/ktrace
+Loading of Library successful
+-- /usr/bin/ktruss
+Loading of Library successful
+-- /usr/bin/kvno
+Loading of Library successful
+-- /usr/bin/lam
+Loading of Library successful
+-- /usr/bin/last
+Loading of Library successful
+-- /usr/bin/lastcomm
+Loading of Library successful
+-- /usr/bin/ld
+Loading of Library successful
+-- /usr/bin/ldapadd
+Loading of Library successful
+-- /usr/bin/ldapcompare
+Loading of Library successful
+-- /usr/bin/ldapdelete
+Loading of Library successful
+-- /usr/bin/ldapexop
+Loading of Library successful
+-- /usr/bin/ldapmodify
+Loading of Library successful
+-- /usr/bin/ldapmodrdn
+Loading of Library successful
+-- /usr/bin/ldappasswd
+Loading of Library successful
+-- /usr/bin/ldapsearch
+Loading of Library successful
+-- /usr/bin/ldapurl
+Loading of Library successful
+-- /usr/bin/ldapwhoami
+Loading of Library successful
+-- /usr/bin/ldd
+Loading of Library successful
+-- /usr/bin/leave
+Loading of Library successful
+-- /usr/bin/less
+Loading of Library successful
+-- /usr/bin/lessecho
+Loading of Library successful
+-- /usr/bin/lesskey
+Loading of Library successful
+-- /usr/bin/locale
+Loading of Library successful
+-- /usr/bin/locate
+Loading of Library successful
+-- /usr/bin/lock
+Loading of Library successful
+-- /usr/bin/logger
+Loading of Library successful
+-- /usr/bin/login
+Loading of Library successful
+-- /usr/bin/logname
+Loading of Library successful
+-- /usr/bin/look
+Loading of Library successful
+-- /usr/bin/lpq
+Loading of Library successful
+-- /usr/bin/lpr
+Loading of Library successful
+-- /usr/bin/lprm
+Loading of Library successful
+-- /usr/bin/lsextattr
+Loading of Library successful
+-- /usr/bin/lua
+Loading of Library successful
+-- /usr/bin/lzcat
+Loading of Library successful
+-- /usr/bin/lzf
+Loading of Library successful
+-- /usr/bin/lzfcat
+Loading of Library successful
+-- /usr/bin/lzma
+Loading of Library successful
+-- /usr/bin/lzmainfo
+Loading of Library successful
+-- /usr/bin/m4
+Loading of Library successful
+-- /usr/bin/mail
+Loading of Library successful
+-- /usr/bin/mailx
+Loading of Library successful
+-- /usr/bin/make
+Loading of Library successful
+-- /usr/bin/man
+Loading of Library successful
+-- /usr/bin/mandoc
+Loading of Library successful
+-- /usr/bin/md2
+Loading of Library successful
+-- /usr/bin/md4
+Loading of Library successful
+-- /usr/bin/md5
+Loading of Library successful
+-- /usr/bin/mdig
+Loading of Library successful
+-- /usr/bin/merge
+Loading of Library successful
+-- /usr/bin/mesg
+Loading of Library successful
+-- /usr/bin/midiplay
+Loading of Library successful
+-- /usr/bin/midirecord
+Loading of Library successful
+-- /usr/bin/mixerctl
+Loading of Library successful
+-- /usr/bin/mkcsmapper
+Loading of Library successful
+-- /usr/bin/mkdep
+Loading of Library successful
+-- /usr/bin/mkesdb
+Loading of Library successful
+-- /usr/bin/mkfifo
+Loading of Library successful
+-- /usr/bin/mklocale
+Loading of Library successful
+-- /usr/bin/mktemp
+Loading of Library successful
+-- /usr/bin/more
+Loading of Library successful
+-- /usr/bin/msgs
+Loading of Library successful
+-- /usr/bin/nbsvtool
+Loading of Library successful
+-- /usr/bin/nc
+Loading of Library successful
+-- /usr/bin/netgroup
+Loading of Library successful
+-- /usr/bin/netpgp
+Loading of Library successful
+-- /usr/bin/netpgpkeys
+Loading of Library successful
+-- /usr/bin/netpgpverify
+Loading of Library successful
+-- /usr/bin/netstat
+Loading of Library successful
+-- /usr/bin/newgrp
+Loading of Library successful
+-- /usr/bin/newsyslog
+Loading of Library successful
+-- /usr/bin/nfsstat
+Loading of Library successful
+-- /usr/bin/nice
+Loading of Library successful
+-- /usr/bin/nl
+Loading of Library successful
+-- /usr/bin/nohup
+Loading of Library successful
+-- /usr/bin/nslookup
+Loading of Library successful
+-- /usr/bin/nsupdate
+Loading of Library successful
+-- /usr/bin/od
+Loading of Library successful
+-- /usr/bin/openssl
+Loading of Library successful
+-- /usr/bin/page
+Loading of Library successful
+-- /usr/bin/pamu2fcfg
+Loading of Library successful
+-- /usr/bin/passwd
+Loading of Library successful
+-- /usr/bin/paste
+Loading of Library successful
+-- /usr/bin/patch
+Loading of Library successful
+-- /usr/bin/pathchk
+Loading of Library successful
+-- /usr/bin/pawd
+Loading of Library successful
+-- /usr/bin/pgrep
+Loading of Library successful
+-- /usr/bin/pigz
+Loading of Library successful
+-- /usr/bin/pkill
+Loading of Library successful
+-- /usr/bin/pmap
+Loading of Library successful
+-- /usr/bin/pr
+Loading of Library successful
+-- /usr/bin/prenice
+Loading of Library successful
+-- /usr/bin/printenv
+Loading of Library successful
+-- /usr/bin/printf
+Loading of Library successful
+-- /usr/bin/progress
+Loading of Library successful
+-- /usr/bin/pwait
+Loading of Library successful
+-- /usr/bin/pwhash
+Loading of Library successful
+-- /usr/bin/qsafe
+Loading of Library successful
+-- /usr/bin/qsieve
+Loading of Library successful
+-- /usr/bin/rcs
+Loading of Library successful
+-- /usr/bin/qsubst
+Loading of Library successful
+-- /usr/bin/quota
+Loading of Library successful
+-- /usr/bin/radioctl
+Loading of Library successful
+-- /usr/bin/rcsclean
+Loading of Library successful
+-- /usr/bin/rcsdiff
+Loading of Library successful
+-- /usr/bin/rcslog
+Loading of Library successful
+-- /usr/bin/rcsmerge
+Loading of Library successful
+-- /usr/bin/rdist
+Loading of Library successful
+-- /usr/bin/readlink
+Loading of Library successful
+-- /usr/bin/realpath
+Loading of Library successful
+-- /usr/bin/renice
+Loading of Library successful
+-- /usr/bin/reset
+Loading of Library successful
+-- /usr/bin/resize
+Loading of Library successful
+-- /usr/bin/rev
+Loading of Library successful
+-- /usr/bin/revoke
+Loading of Library successful
+-- /usr/bin/rfcomm_sppd
+Loading of Library successful
+-- /usr/bin/rlog
+Loading of Library successful
+-- /usr/bin/rlogin
+Loading of Library successful
+-- /usr/bin/rmd160
+Loading of Library successful
+-- /usr/bin/rmextattr
+Loading of Library successful
+-- /usr/bin/rpcinfo
+Loading of Library successful
+-- /usr/bin/rs
+Loading of Library successful
+-- /usr/bin/rsh
+Loading of Library successful
+-- /usr/bin/rump.dhcpclient
+Loading of Library successful
+-- /usr/bin/rump.halt
+Loading of Library successful
+-- /usr/bin/rump.netstat
+Loading of Library successful
+-- /usr/bin/rump.sockstat
+Loading of Library successful
+-- /usr/bin/rup
+Loading of Library successful
+-- /usr/bin/rump_server
+Loading of Library successful
+-- /usr/bin/ruptime
+Loading of Library successful
+-- /usr/bin/rusers
+Loading of Library successful
+-- /usr/bin/rwall
+Loading of Library successful
+-- /usr/bin/rwho
+Loading of Library successful
+-- /usr/bin/scmdctl
+Loading of Library successful
+-- /usr/bin/scp
+Loading of Library successful
+-- /usr/bin/script
+Loading of Library successful
+-- /usr/bin/sdiff
+Loading of Library successful
+-- /usr/bin/sdpquery
+Loading of Library successful
+-- /usr/bin/sed
+Loading of Library successful
+-- /usr/bin/seq
+Loading of Library successful
+-- /usr/bin/setextattr
+Loading of Library successful
+-- /usr/bin/sftp
+Loading of Library successful
+-- /usr/bin/sha1
+Loading of Library successful
+-- /usr/bin/sha256
+Loading of Library successful
+-- /usr/bin/sha384
+Loading of Library successful
+-- /usr/bin/sha512
+Loading of Library successful
+-- /usr/bin/shlock
+Loading of Library successful
+-- /usr/bin/shmif_dumpbus
+Loading of Library successful
+-- /usr/bin/showmount
+Loading of Library successful
+-- /usr/bin/shuffle
+Loading of Library successful
+-- /usr/bin/skey
+Loading of Library successful
+-- /usr/bin/skeyinfo
+Loading of Library successful
+-- /usr/bin/slogin
+Loading of Library successful
+-- /usr/bin/skeyinit
+Loading of Library successful
+-- /usr/bin/sockstat
+Loading of Library successful
+-- /usr/bin/sort
+Loading of Library successful
+-- /usr/bin/split
+Loading of Library successful
+-- /usr/bin/sqlite3
+Loading of Library successful
+-- /usr/bin/ssh
+Loading of Library successful
+-- /usr/bin/ssh-add
+Loading of Library successful
+-- /usr/bin/ssh-agent
+Loading of Library successful
+-- /usr/bin/ssh-keygen
+Loading of Library successful
+-- /usr/bin/ssh-keyscan
+Loading of Library successful
+-- /usr/bin/stat
+Loading of Library successful
+-- /usr/bin/string2key
+Loading of Library successful
+-- /usr/bin/su
+Loading of Library successful
+-- /usr/bin/sum
+Loading of Library successful
+-- /usr/bin/sysstat
+Loading of Library successful
+-- /usr/bin/systat
+Loading of Library successful
+-- /usr/bin/tabs
+Loading of Library successful
+-- /usr/bin/tac
+Loading of Library successful
+-- /usr/bin/tail
+Loading of Library successful
+-- /usr/bin/talk
+Loading of Library successful
+-- /usr/bin/tcopy
+Loading of Library successful
+-- /usr/bin/tee
+Loading of Library successful
+-- /usr/bin/telnet
+Loading of Library successful
+-- /usr/bin/tftp
+Loading of Library successful
+-- /usr/bin/tic
+Loading of Library successful
+-- /usr/bin/time
+Loading of Library successful
+-- /usr/bin/timeout
+Loading of Library successful
+-- /usr/bin/tip
+Loading of Library successful
+-- /usr/bin/tmux
+Loading of Library successful
+-- /usr/bin/top
+Loading of Library successful
+-- /usr/bin/touch
+Loading of Library successful
+-- /usr/bin/tput
+Loading of Library successful
+-- /usr/bin/tr
+Loading of Library successful
+-- /usr/bin/tradcpp
+Loading of Library successful
+-- /usr/bin/tset
+Loading of Library successful
+-- /usr/bin/tty
+Loading of Library successful
+-- /usr/bin/ul
+Loading of Library successful
+-- /usr/bin/uname
+Loading of Library successful
+-- /usr/bin/unbound-host
+Loading of Library successful
+-- /usr/bin/uncompress
+Loading of Library successful
+-- /usr/bin/unexpand
+Loading of Library successful
+-- /usr/bin/uniq
+Loading of Library successful
+-- /usr/bin/units
+Loading of Library successful
+-- /usr/bin/unlzf
+Loading of Library successful
+-- /usr/bin/unlzma
+Loading of Library successful
+-- /usr/bin/unpigz
+Loading of Library successful
+-- /usr/bin/unvis
+Loading of Library successful
+-- /usr/bin/unxz
+Loading of Library successful
+-- /usr/bin/unzip
+Loading of Library successful
+-- /usr/bin/uptime
+Loading of Library successful
+-- /usr/bin/usbhidaction
+Loading of Library successful
+-- /usr/bin/usbhidctl
+Loading of Library successful
+-- /usr/bin/users
+Loading of Library successful
+-- /usr/bin/utoppya
+Loading of Library successful
+-- /usr/bin/uudecode
+Loading of Library successful
+-- /usr/bin/uuencode
+Loading of Library successful
+-- /usr/bin/uuidgen
+Loading of Library successful
+-- /usr/bin/vi
+Loading of Library successful
+-- /usr/bin/vacation
+Loading of Library successful
+-- /usr/bin/verify_krb5_conf
+Loading of Library successful
+-- /usr/bin/videoctl
+Loading of Library successful
+-- /usr/bin/view
+Loading of Library successful
+-- /usr/bin/vis
+Loading of Library successful
+-- /usr/bin/vmstat
+Loading of Library successful
+-- /usr/bin/vndcompress
+Loading of Library successful
+-- /usr/bin/vnduncompress
+Loading of Library successful
+-- /usr/bin/w
+Loading of Library successful
+-- /usr/bin/wall
+Loading of Library successful
+-- /usr/bin/wc
+Loading of Library successful
+-- /usr/bin/what
+Loading of Library successful
+-- /usr/bin/whatis
+Loading of Library successful
+-- /usr/bin/whereis
+Loading of Library successful
+-- /usr/bin/which
+Loading of Library successful
+-- /usr/bin/who
+Loading of Library successful
+-- /usr/bin/whoami
+Loading of Library successful
+-- /usr/bin/whois
+Loading of Library successful
+-- /usr/bin/write
+Loading of Library successful
+-- /usr/bin/xargs
+Loading of Library successful
+-- /usr/bin/xmlwf
+Loading of Library successful
+-- /usr/bin/xz
+Loading of Library successful
+-- /usr/bin/xzcat
+Loading of Library successful
+-- /usr/bin/yes
+Loading of Library successful
+-- /usr/bin/ypcat
+Loading of Library successful
+-- /usr/bin/ypmatch
+Loading of Library successful
+-- /usr/bin/yppasswd
+Loading of Library successful
+-- /usr/bin/ypwhich
+Loading of Library successful
+-- /usr/bin/zcat
+Loading of Library successful
+-- /usr/bin/ztest
+Loading of Library successful
+-- /usr/bin/addr2line
+Loading of Library successful
+-- /usr/bin/ar
+Loading of Library successful
+-- /usr/bin/as
+Loading of Library successful
+-- /usr/bin/asa
+Loading of Library successful
+-- /usr/bin/c++
+Loading of Library successful
+-- /usr/bin/c++filt
+Loading of Library successful
+-- /usr/bin/cc
+Loading of Library successful
+-- /usr/bin/config
+Loading of Library successful
+-- /usr/bin/crunchgen
+Loading of Library successful
+-- /usr/bin/crunchide
+Loading of Library successful
+-- /usr/bin/ctfconvert
+Loading of Library successful
+-- /usr/bin/ctfdump
+Loading of Library successful
+-- /usr/bin/ctfmerge
+Loading of Library successful
+-- /usr/bin/cvs
+Loading of Library successful
+-- /usr/bin/cvslatest
+Loading of Library successful
+-- /usr/bin/dtc
+Loading of Library successful
+-- /usr/bin/elfedit
+Loading of Library successful
+-- /usr/bin/fgen
+Loading of Library successful
+-- /usr/bin/flex
+Loading of Library successful
+-- /usr/bin/flex++
+Loading of Library successful
+-- /usr/bin/fpr
+Loading of Library successful
+-- /usr/bin/g++
+Loading of Library successful
+-- /usr/bin/gcc
+Loading of Library successful
+-- /usr/bin/gcore
+Loading of Library successful
+-- /usr/bin/gcov
+Loading of Library successful
+-- /usr/bin/gcov-dump
+Loading of Library successful
+-- /usr/bin/gdb
+Loading of Library successful
+-- /usr/bin/gdbtui
+Loading of Library successful
+-- /usr/bin/gettext
+Loading of Library successful
+-- /usr/bin/gprof
+Loading of Library successful
+-- /usr/bin/lex
+Loading of Library successful
+-- /usr/bin/lint
+Loading of Library successful
+-- /usr/bin/lto-dump
+Loading of Library successful
+-- /usr/bin/luac
+Loading of Library successful
+-- /usr/bin/menuc
+Loading of Library successful
+-- /usr/bin/mkstr
+Loading of Library successful
+-- /usr/bin/mkubootimage
+Loading of Library successful
+-- /usr/bin/msgattrib
+Loading of Library successful
+-- /usr/bin/msgc
+Loading of Library successful
+-- /usr/bin/msgcat
+Loading of Library successful
+-- /usr/bin/msgcmp
+Loading of Library successful
+-- /usr/bin/msgcomm
+Loading of Library successful
+-- /usr/bin/msgconv
+Loading of Library successful
+-- /usr/bin/msgen
+Loading of Library successful
+-- /usr/bin/msgexec
+Loading of Library successful
+-- /usr/bin/msgfmt
+Loading of Library successful
+-- /usr/bin/msginit
+Loading of Library successful
+-- /usr/bin/msgmerge
+Loading of Library successful
+-- /usr/bin/msgunfmt
+Loading of Library successful
+-- /usr/bin/msguniq
+Loading of Library successful
+-- /usr/bin/nbperf
+Loading of Library successful
+-- /usr/bin/nm
+Loading of Library successful
+-- /usr/bin/objcopy
+Loading of Library successful
+-- /usr/bin/objdump
+Loading of Library successful
+-- /usr/bin/ranlib
+Loading of Library successful
+-- /usr/bin/readelf
+Loading of Library successful
+-- /usr/bin/rpcgen
+Loading of Library successful
+-- /usr/bin/size
+Loading of Library successful
+-- /usr/bin/strings
+Loading of Library successful
+-- /usr/bin/strip
+Loading of Library successful
+-- /usr/bin/tsort
+Loading of Library successful
+-- /usr/bin/unifdef
+Loading of Library successful
+-- /usr/bin/xgettext
+Loading of Library successful
+-- /usr/bin/xstr
+Loading of Library successful
+-- /usr/bin/yacc
+Loading of Library successful
+-- /usr/bin/addftinfo
+Loading of Library successful
+-- /usr/bin/checknr
+Loading of Library successful
+-- /usr/bin/eqn
+Loading of Library successful
+-- /usr/bin/grn
+Loading of Library successful
+-- /usr/bin/grodvi
+Loading of Library successful
+-- /usr/bin/groff
+Loading of Library successful
+-- /usr/bin/grolbp
+Loading of Library successful
+-- /usr/bin/grolj4
+Loading of Library successful
+-- /usr/bin/grops
+Loading of Library successful
+-- /usr/bin/grotty
+Loading of Library successful
+-- /usr/bin/hpftodit
+Loading of Library successful
+-- /usr/bin/indxbib
+Loading of Library successful
+-- /usr/bin/pic
+Loading of Library successful
+-- /usr/bin/infokey
+Loading of Library successful
+-- /usr/bin/lkbib
+Loading of Library successful
+-- /usr/bin/lookbib
+Loading of Library successful
+-- /usr/bin/makeinfo
+Loading of Library successful
+-- /usr/bin/pfbtops
+Loading of Library successful
+-- /usr/bin/post-grohtml
+Loading of Library successful
+-- /usr/bin/pre-grohtml
+Loading of Library successful
+-- /usr/bin/refer
+Loading of Library successful
+-- /usr/bin/soelim
+Loading of Library successful
+-- /usr/bin/sortinfo
+Loading of Library successful
+-- /usr/bin/tbl
+Loading of Library successful
+-- /usr/bin/texindex
+Loading of Library successful
+-- /usr/bin/tfmtodit
+Loading of Library successful
+-- /usr/bin/troff
+Loading of Library successful
+-- /usr/bin/wldd
+Loading of Library successful
+-- /usr/bin/wld
+Loading of Library successful
+-- /usr/pkg/sbin/pkg_add
+Loading of Library successful
+-- /usr/pkg/sbin/pkg_admin
+Loading of Library successful
+-- /usr/pkg/sbin/pkg_create
+Loading of Library successful
+-- /usr/pkg/sbin/pkg_delete
+Loading of Library successful
+-- /usr/pkg/sbin/pkg_info
+Loading of Library successful
+-- /usr/pkg/sbin/checkgid
+Loading of Library successful
+-- /usr/pkg/sbin/fcgistarter
+Loading of Library successful
+-- /usr/pkg/sbin/htcacheclean
+Loading of Library successful
+-- /usr/pkg/sbin/httpd
+Loading of Library successful
+-- /usr/pkg/sbin/rotatelogs
+Loading of Library successful
+-- /usr/pkg/sbin/nginx
+Loading of Library successful
+-- /usr/pkg/sbin/escapesrc
+Loading of Library successful
+-- /usr/pkg/sbin/genccode
+Loading of Library successful
+-- /usr/pkg/sbin/gencmn
+Loading of Library successful
+-- /usr/pkg/sbin/gennorm2
+Loading of Library successful
+-- /usr/pkg/sbin/gensprep
+Loading of Library successful
+-- /usr/pkg/sbin/icupkg
+Loading of Library successful
+-- /usr/pkg/sbin/lspci
+Loading of Library successful
+-- /usr/pkg/sbin/pcilmr
+Loading of Library successful
+-- /usr/pkg/sbin/setpci
+Loading of Library successful
+-- /usr/pkg/bin/sqlite3
+Loading of Library successful
+-- /usr/pkg/bin/pkgin
+Loading of Library successful
+-- /usr/pkg/bin/gmake
+Loading of Library successful
+-- /usr/pkg/bin/perl
+Loading of Library successful
+-- /usr/pkg/bin/perl5.40.2
+Loading of Library successful
+-- /usr/pkg/bin/idn
+Loading of Library successful
+-- /usr/pkg/bin/xmlcatmgr
+Loading of Library successful
+-- /usr/pkg/bin/xmlcatalog
+Loading of Library successful
+-- /usr/pkg/bin/xmllint
+Loading of Library successful
+-- /usr/pkg/bin/idn2
+Loading of Library successful
+-- /usr/pkg/bin/pcre2grep
+Loading of Library successful
+-- /usr/pkg/bin/pcre2test
+Loading of Library successful
+-- /usr/pkg/bin/curl
+Loading of Library successful
+-- /usr/pkg/bin/git
+Loading of Library successful
+-- /usr/pkg/bin/git-shell
+Loading of Library successful
+-- /usr/pkg/bin/scalar
+Loading of Library successful
+-- /usr/pkg/bin/bomtool
+Loading of Library successful
+-- /usr/pkg/bin/pkgconf
+Loading of Library successful
+-- /usr/pkg/bin/gaddr2line
+Loading of Library successful
+-- /usr/pkg/bin/gar
+Loading of Library successful
+-- /usr/pkg/bin/gas
+Loading of Library successful
+-- /usr/pkg/bin/gc++filt
+Loading of Library successful
+-- /usr/pkg/bin/gdwp
+Loading of Library successful
+-- /usr/pkg/bin/gelfedit
+Loading of Library successful
+-- /usr/pkg/bin/ggprof
+Loading of Library successful
+-- /usr/pkg/bin/gld
+Loading of Library successful
+-- /usr/pkg/bin/gld.bfd
+Loading of Library successful
+-- /usr/pkg/bin/gld.gold
+Loading of Library successful
+-- /usr/pkg/bin/gnm
+Loading of Library successful
+-- /usr/pkg/bin/gobjcopy
+Loading of Library successful
+-- /usr/pkg/bin/gobjdump
+Loading of Library successful
+-- /usr/pkg/bin/granlib
+Loading of Library successful
+-- /usr/pkg/bin/greadelf
+Loading of Library successful
+-- /usr/pkg/bin/gsize
+Loading of Library successful
+-- /usr/pkg/bin/gstrings
+Loading of Library successful
+-- /usr/pkg/bin/gstrip
+Loading of Library successful
+-- /usr/pkg/bin/cstool
+Loading of Library successful
+-- /usr/pkg/bin/gsl-histogram
+Loading of Library successful
+-- /usr/pkg/bin/gsl-randist
+Loading of Library successful
+-- /usr/pkg/bin/uuidgen
+Loading of Library successful
+-- /usr/pkg/bin/lz4
+Loading of Library successful
+-- /usr/pkg/bin/zstd
+Loading of Library successful
+-- /usr/pkg/bin/python3.12
+Loading of Library successful
+-- /usr/pkg/bin/FileCheck
+Loading of Library successful
+-- /usr/pkg/bin/UnicodeNameMappingGenerator
+Loading of Library successful
+-- /usr/pkg/bin/bugpoint
+Loading of Library successful
+-- /usr/pkg/bin/count
+Loading of Library successful
+-- /usr/pkg/bin/dsymutil
+Loading of Library successful
+-- /usr/pkg/bin/llc
+Loading of Library successful
+-- /usr/pkg/bin/lli
+Loading of Library successful
+-- /usr/pkg/bin/lli-child-target
+Loading of Library successful
+-- /usr/pkg/bin/llvm-PerfectShuffle
+Loading of Library successful
+-- /usr/pkg/bin/not
+Loading of Library successful
+-- /usr/pkg/bin/llvm-ar
+Loading of Library successful
+-- /usr/pkg/bin/llvm-as
+Loading of Library successful
+-- /usr/pkg/bin/llvm-bcanalyzer
+Loading of Library successful
+-- /usr/pkg/bin/llvm-c-test
+Loading of Library successful
+-- /usr/pkg/bin/llvm-cat
+Loading of Library successful
+-- /usr/pkg/bin/llvm-cfi-verify
+Loading of Library successful
+-- /usr/pkg/bin/llvm-config
+Loading of Library successful
+-- /usr/pkg/bin/llvm-cov
+Loading of Library successful
+-- /usr/pkg/bin/llvm-cvtres
+Loading of Library successful
+-- /usr/pkg/bin/llvm-cxxdump
+Loading of Library successful
+-- /usr/pkg/bin/llvm-cxxfilt
+Loading of Library successful
+-- /usr/pkg/bin/llvm-cxxmap
+Loading of Library successful
+-- /usr/pkg/bin/llvm-debuginfo-analyzer
+Loading of Library successful
+-- /usr/pkg/bin/llvm-debuginfod
+Loading of Library successful
+-- /usr/pkg/bin/llvm-debuginfod-find
+Loading of Library successful
+-- /usr/pkg/bin/llvm-diff
+Loading of Library successful
+-- /usr/pkg/bin/llvm-dis
+Loading of Library successful
+-- /usr/pkg/bin/llvm-dwarfdump
+Loading of Library successful
+-- /usr/pkg/bin/llvm-dwarfutil
+Loading of Library successful
+-- /usr/pkg/bin/opt
+Loading of Library successful
+-- /usr/pkg/bin/llvm-dwp
+Loading of Library successful
+-- /usr/pkg/bin/llvm-exegesis
+Loading of Library successful
+-- /usr/pkg/bin/llvm-extract
+Loading of Library successful
+-- /usr/pkg/bin/llvm-gsymutil
+Loading of Library successful
+-- /usr/pkg/bin/llvm-ifs
+Loading of Library successful
+-- /usr/pkg/bin/llvm-jitlink
+Loading of Library successful
+-- /usr/pkg/bin/llvm-jitlink-executor
+Loading of Library successful
+-- /usr/pkg/bin/llvm-libtool-darwin
+Loading of Library successful
+-- /usr/pkg/bin/llvm-link
+Loading of Library successful
+-- /usr/pkg/bin/llvm-lipo
+Loading of Library successful
+-- /usr/pkg/bin/llvm-lto
+Loading of Library successful
+-- /usr/pkg/bin/llvm-lto2
+Loading of Library successful
+-- /usr/pkg/bin/llvm-mc
+Loading of Library successful
+-- /usr/pkg/bin/llvm-mca
+Loading of Library successful
+-- /usr/pkg/bin/llvm-ml
+Loading of Library successful
+-- /usr/pkg/bin/llvm-modextract
+Loading of Library successful
+-- /usr/pkg/bin/llvm-mt
+Loading of Library successful
+-- /usr/pkg/bin/llvm-nm
+Loading of Library successful
+-- /usr/pkg/bin/llvm-objcopy
+Loading of Library successful
+-- /usr/pkg/bin/llvm-objdump
+Loading of Library successful
+-- /usr/pkg/bin/llvm-opt-report
+Loading of Library successful
+-- /usr/pkg/bin/llvm-pdbutil
+Loading of Library successful
+-- /usr/pkg/bin/llvm-profdata
+Loading of Library successful
+-- /usr/pkg/bin/llvm-profgen
+Loading of Library successful
+-- /usr/pkg/bin/llvm-rc
+Loading of Library successful
+-- /usr/pkg/bin/llvm-readobj
+Loading of Library successful
+-- /usr/pkg/bin/llvm-readtapi
+Loading of Library successful
+-- /usr/pkg/bin/llvm-reduce
+Loading of Library successful
+-- /usr/pkg/bin/llvm-remarkutil
+Loading of Library successful
+-- /usr/pkg/bin/llvm-rtdyld
+Loading of Library successful
+-- /usr/pkg/bin/llvm-sim
+Loading of Library successful
+-- /usr/pkg/bin/llvm-size
+Loading of Library successful
+-- /usr/pkg/bin/llvm-split
+Loading of Library successful
+-- /usr/pkg/bin/llvm-stress
+Loading of Library successful
+-- /usr/pkg/bin/llvm-strings
+Loading of Library successful
+-- /usr/pkg/bin/llvm-symbolizer
+Loading of Library successful
+-- /usr/pkg/bin/llvm-tblgen
+Loading of Library successful
+-- /usr/pkg/bin/llvm-tli-checker
+Loading of Library successful
+-- /usr/pkg/bin/llvm-undname
+Loading of Library successful
+-- /usr/pkg/bin/llvm-xray
+Loading of Library successful
+-- /usr/pkg/bin/obj2yaml
+Loading of Library successful
+-- /usr/pkg/bin/reduce-chunk-list
+Loading of Library successful
+-- /usr/pkg/bin/sancov
+Loading of Library successful
+-- /usr/pkg/bin/sanstats
+Loading of Library successful
+-- /usr/pkg/bin/split-file
+Loading of Library successful
+-- /usr/pkg/bin/verify-uselistorder
+Loading of Library successful
+-- /usr/pkg/bin/yaml-bench
+Loading of Library successful
+-- /usr/pkg/bin/yaml2obj
+Loading of Library successful
+-- /usr/pkg/bin/nano
+Loading of Library successful
+-- /usr/pkg/bin/brotli
+Loading of Library successful
+-- /usr/pkg/bin/ab
+Loading of Library successful
+-- /usr/pkg/bin/htdbm
+Loading of Library successful
+-- /usr/pkg/bin/htdigest
+Loading of Library successful
+-- /usr/pkg/bin/htpasswd
+Loading of Library successful
+-- /usr/pkg/bin/httxt2dbm
+Loading of Library successful
+-- /usr/pkg/bin/logresolve
+Loading of Library successful
+-- /usr/pkg/bin/gapplication
+Loading of Library successful
+-- /usr/pkg/bin/gdbus
+Loading of Library successful
+-- /usr/pkg/bin/gi-compile-repository
+Loading of Library successful
+-- /usr/pkg/bin/gi-decompile-typelib
+Loading of Library successful
+-- /usr/pkg/bin/gi-inspect-typelib
+Loading of Library successful
+-- /usr/pkg/bin/gio
+Loading of Library successful
+-- /usr/pkg/bin/gio-querymodules
+Loading of Library successful
+-- /usr/pkg/bin/glib-compile-resources
+Loading of Library successful
+-- /usr/pkg/bin/glib-compile-schemas
+Loading of Library successful
+-- /usr/pkg/bin/gobject-query
+Loading of Library successful
+-- /usr/pkg/bin/gresource
+Loading of Library successful
+-- /usr/pkg/bin/gsettings
+Loading of Library successful
+-- /usr/pkg/bin/gtester
+Loading of Library successful
+-- /usr/pkg/bin/asn1Coding
+Loading of Library successful
+-- /usr/pkg/bin/asn1Decoding
+Loading of Library successful
+-- /usr/pkg/bin/asn1Parser
+Loading of Library successful
+-- /usr/pkg/bin/sonic
+Loading of Library successful
+-- /usr/pkg/bin/jbgtopbm
+Loading of Library successful
+-- /usr/pkg/bin/jbgtopbm85
+Loading of Library successful
+-- /usr/pkg/bin/pbmtojbg
+Loading of Library successful
+-- /usr/pkg/bin/pbmtojbg85
+Loading of Library successful
+-- /usr/pkg/bin/gpg-error
+Loading of Library successful
+-- /usr/pkg/bin/yat2m
+Loading of Library successful
+-- /usr/pkg/bin/dumpsexp
+Loading of Library successful
+-- /usr/pkg/bin/mpicalc
+Loading of Library successful
+-- /usr/pkg/bin/derb
+Loading of Library successful
+-- /usr/pkg/bin/xsltproc
+Loading of Library successful
+-- /usr/pkg/bin/wayland-scanner
+Loading of Library successful
+-- /usr/pkg/bin/g-ir-compiler
+Loading of Library successful
+-- /usr/pkg/bin/g-ir-generate
+Loading of Library successful
+-- /usr/pkg/bin/g-ir-inspect
+Loading of Library successful
+-- /usr/pkg/bin/mbrola
+Loading of Library successful
+-- /usr/pkg/bin/flac
+Loading of Library successful
+-- /usr/pkg/bin/metaflac
+Loading of Library successful
+-- /usr/pkg/bin/lame
+Loading of Library successful
+-- /usr/pkg/bin/p11-kit
+Loading of Library successful
+-- /usr/pkg/bin/nettle-hash
+Loading of Library successful
+-- /usr/pkg/bin/nettle-lfib-stream
+Loading of Library successful
+-- /usr/pkg/bin/nettle-pbkdf2
+Loading of Library successful
+-- /usr/pkg/bin/pkcs1-conv
+Loading of Library successful
+-- /usr/pkg/bin/sexp-conv
+Loading of Library successful
+-- /usr/pkg/bin/png-fix-itxt
+Loading of Library successful
+-- /usr/pkg/bin/pngfix
+Loading of Library successful
+-- /usr/pkg/bin/fc-conflist
+Loading of Library successful
+-- /usr/pkg/bin/fc-list
+Loading of Library successful
+-- /usr/pkg/bin/fc-match
+Loading of Library successful
+-- /usr/pkg/bin/fc-pattern
+Loading of Library successful
+-- /usr/pkg/bin/fc-query
+Loading of Library successful
+-- /usr/pkg/bin/fc-scan
+Loading of Library successful
+-- /usr/pkg/bin/fc-validate
+Loading of Library successful
+-- /usr/pkg/bin/fc-cache
+Loading of Library successful
+-- /usr/pkg/bin/fc-cat
+Loading of Library successful
+-- /usr/pkg/bin/gr2fonttest
+Loading of Library successful
+-- /usr/pkg/bin/cjpeg
+Loading of Library successful
+-- /usr/pkg/bin/djpeg
+Loading of Library successful
+-- /usr/pkg/bin/jpegtran
+Loading of Library successful
+-- /usr/pkg/bin/rdjpgcom
+Loading of Library successful
+-- /usr/pkg/bin/tjbench
+Loading of Library successful
+-- /usr/pkg/bin/wrjpgcom
+Loading of Library successful
+-- /usr/pkg/bin/fax2ps
+Loading of Library successful
+-- /usr/pkg/bin/fax2tiff
+Loading of Library successful
+-- /usr/pkg/bin/pal2rgb
+Loading of Library successful
+-- /usr/pkg/bin/ppm2tiff
+Loading of Library successful
+-- /usr/pkg/bin/raw2tiff
+Loading of Library successful
+-- /usr/pkg/bin/tiff2bw
+Loading of Library successful
+-- /usr/pkg/bin/tiff2pdf
+Loading of Library successful
+-- /usr/pkg/bin/tiff2ps
+Loading of Library successful
+-- /usr/pkg/bin/tiff2rgba
+Loading of Library successful
+-- /usr/pkg/bin/tiffcmp
+Loading of Library successful
+-- /usr/pkg/bin/tiffcp
+Loading of Library successful
+-- /usr/pkg/bin/tiffcrop
+Loading of Library successful
+-- /usr/pkg/bin/tiffdither
+Loading of Library successful
+-- /usr/pkg/bin/tiffdump
+Loading of Library successful
+-- /usr/pkg/bin/tiffinfo
+Loading of Library successful
+-- /usr/pkg/bin/tiffmedian
+Loading of Library successful
+-- /usr/pkg/bin/tiffset
+Loading of Library successful
+-- /usr/pkg/bin/tiffsplit
+Loading of Library successful
+-- /usr/pkg/bin/hb-info
+Loading of Library successful
+-- /usr/pkg/bin/hb-shape
+Loading of Library successful
+-- /usr/pkg/bin/hb-subset
+Loading of Library successful
+-- /usr/pkg/bin/update-mime-database
+Loading of Library successful
+-- /usr/pkg/bin/dbus-cleanup-sockets
+Loading of Library successful
+-- /usr/pkg/bin/dbus-daemon
+Loading of Library successful
+-- /usr/pkg/bin/dbus-launch
+Loading of Library successful
+-- /usr/pkg/bin/dbus-monitor
+Loading of Library successful
+-- /usr/pkg/bin/dbus-run-session
+Loading of Library successful
+-- /usr/pkg/bin/dbus-send
+Loading of Library successful
+-- /usr/pkg/bin/dbus-test-tool
+Loading of Library successful
+-- /usr/pkg/bin/dbus-update-activation-environment
+Loading of Library successful
+-- /usr/pkg/bin/dbus-uuidgen
+Loading of Library successful
+-- /usr/pkg/bin/mpg123
+Loading of Library successful
+-- /usr/pkg/bin/mpg123-id3dump
+Loading of Library successful
+-- /usr/pkg/bin/mpg123-strip
+Loading of Library successful
+-- /usr/pkg/bin/out123
+Loading of Library successful
+-- /usr/pkg/bin/fribidi
+Loading of Library successful
+-- /usr/pkg/bin/gdk-pixbuf-csource
+Loading of Library successful
+-- /usr/pkg/bin/gdk-pixbuf-pixdata
+Loading of Library successful
+-- /usr/pkg/bin/gdk-pixbuf-query-loaders
+Loading of Library successful
+-- /usr/pkg/bin/xkbcli
+Loading of Library successful
+-- /usr/pkg/bin/gdk-pixbuf-thumbnailer
+Loading of Library successful
+-- /usr/pkg/bin/certtool
+Loading of Library successful
+-- /usr/pkg/bin/gnutls-cli
+Loading of Library successful
+-- /usr/pkg/bin/gnutls-cli-debug
+Loading of Library successful
+-- /usr/pkg/bin/gnutls-serv
+Loading of Library successful
+-- /usr/pkg/bin/ocsptool
+Loading of Library successful
+-- /usr/pkg/bin/p11tool
+Loading of Library successful
+-- /usr/pkg/bin/psktool
+Loading of Library successful
+-- /usr/pkg/bin/gsed
+Loading of Library successful
+-- /usr/pkg/bin/md2html
+Loading of Library successful
+-- /usr/pkg/bin/paper
+Loading of Library successful
+-- /usr/pkg/bin/paperconf
+Loading of Library successful
+-- /usr/pkg/bin/proxy
+Loading of Library successful
+-- /usr/pkg/bin/espeak-ng
+Loading of Library successful
+-- /usr/pkg/bin/speak-ng
+Loading of Library successful
+-- /usr/pkg/bin/bash
+Loading of Library successful
+-- /usr/pkg/bin/sndfile-cmp
+Loading of Library successful
+-- /usr/pkg/bin/sndfile-concat
+Loading of Library successful
+-- /usr/pkg/bin/hmac256
+Loading of Library successful
+-- /usr/pkg/bin/sndfile-convert
+Loading of Library successful
+-- /usr/pkg/bin/sndfile-deinterleave
+Loading of Library successful
+-- /usr/pkg/bin/sndfile-info
+Loading of Library successful
+-- /usr/pkg/bin/sndfile-interleave
+Loading of Library successful
+-- /usr/pkg/bin/sndfile-metadata-get
+Loading of Library successful
+-- /usr/pkg/bin/sndfile-metadata-set
+Loading of Library successful
+-- /usr/pkg/bin/sndfile-play
+Loading of Library successful
+-- /usr/pkg/bin/sndfile-salvage
+Loading of Library successful
+-- /usr/pkg/bin/genbrk
+Loading of Library successful
+-- /usr/pkg/bin/gencfu
+Loading of Library successful
+-- /usr/pkg/bin/gencnval
+Loading of Library successful
+-- /usr/pkg/bin/gendict
+Loading of Library successful
+-- /usr/pkg/bin/genrb
+Loading of Library successful
+-- /usr/pkg/bin/icuexportdata
+Loading of Library successful
+-- /usr/pkg/bin/icuinfo
+Loading of Library successful
+-- /usr/pkg/bin/makeconv
+Loading of Library successful
+-- /usr/pkg/bin/pkgdata
+Loading of Library successful
+-- /usr/pkg/bin/uconv
+Loading of Library successful
+-- /usr/pkg/bin/pango-list
+Loading of Library successful
+-- /usr/pkg/bin/pango-segmentation
+Loading of Library successful
+-- /usr/pkg/bin/pango-view
+Loading of Library successful
+-- /usr/pkg/bin/cwebp
+Loading of Library successful
+-- /usr/pkg/bin/dwebp
+Loading of Library successful
+-- /usr/pkg/bin/gif2webp
+Loading of Library successful
+-- /usr/pkg/bin/img2webp
+Loading of Library successful
+-- /usr/pkg/bin/webpinfo
+Loading of Library successful
+-- /usr/pkg/bin/webpmux
+Loading of Library successful
+-- /usr/pkg/bin/certutil
+Loading of Library successful
+-- /usr/pkg/bin/cmsutil
+Loading of Library successful
+-- /usr/pkg/bin/crlutil
+Loading of Library successful
+-- /usr/pkg/bin/derdump
+Loading of Library successful
+-- /usr/pkg/bin/makepqg
+Loading of Library successful
+-- /usr/pkg/bin/mangle
+Loading of Library successful
+-- /usr/pkg/bin/modutil
+Loading of Library successful
+-- /usr/pkg/bin/ocspclnt
+Loading of Library successful
+-- /usr/pkg/bin/oidcalc
+Loading of Library successful
+-- /usr/pkg/bin/p7content
+Loading of Library successful
+-- /usr/pkg/bin/p7env
+Loading of Library successful
+-- /usr/pkg/bin/p7sign
+Loading of Library successful
+-- /usr/pkg/bin/p7verify
+Loading of Library successful
+-- /usr/pkg/bin/pk12util
+Loading of Library successful
+-- /usr/pkg/bin/rsaperf
+Loading of Library successful
+-- /usr/pkg/bin/shlibsign
+Loading of Library successful
+-- /usr/pkg/bin/signtool
+Loading of Library successful
+-- /usr/pkg/bin/signver
+Loading of Library successful
+-- /usr/pkg/bin/ssltap
+Loading of Library successful
+-- /usr/pkg/bin/strsclnt
+Loading of Library successful
+-- /usr/pkg/bin/symkeyutil
+Loading of Library successful
+-- /usr/pkg/bin/vfychain
+Loading of Library successful
+-- /usr/pkg/bin/vfyserv
+Loading of Library successful
+-- /usr/pkg/bin/aomdec
+Loading of Library successful
+-- /usr/pkg/bin/aomenc
+Loading of Library successful
+-- /usr/pkg/bin/secret-tool
+Loading of Library successful
+-- /usr/pkg/bin/spd-say
+Loading of Library successful
+-- /usr/pkg/bin/spdsend
+Loading of Library successful
+-- /usr/pkg/bin/speech-dispatcher
+Loading of Library successful
+-- /usr/pkg/bin/vpxdec
+Loading of Library successful
+-- /usr/pkg/bin/vpxenc
+Loading of Library successful
+-- /usr/pkg/bin/speexdec
+Loading of Library successful
+-- /usr/pkg/bin/speexenc
+Loading of Library successful
+-- /usr/pkg/bin/dbus-binding-tool
+Loading of Library successful
+-- /usr/pkg/bin/dconf
+Loading of Library successful
+-- /usr/pkg/bin/gtk-builder-tool
+Loading of Library successful
+-- /usr/pkg/bin/gtk-launch
+Loading of Library successful
+-- /usr/pkg/bin/gtk-encode-symbolic-svg
+Loading of Library successful
+-- /usr/pkg/bin/gtk-query-immodules-3.0
+Loading of Library successful
+-- /usr/pkg/bin/gtk-query-settings
+Loading of Library successful
+-- /usr/pkg/bin/gtk-update-icon-cache
+Loading of Library successful
+-- /usr/pkg/bin/gtk3-demo
+Loading of Library successful
+-- /usr/pkg/bin/gtk3-demo-application
+Loading of Library successful
+-- /usr/pkg/bin/gtk3-icon-browser
+Loading of Library successful
+-- /usr/pkg/bin/gtk3-widget-factory
+Loading of Library successful
+-- /usr/pkg/bin/dav1d
+Loading of Library successful
+-- /usr/games/adventure
+Loading of Library successful
+-- /usr/games/arithmetic
+Loading of Library successful
+-- /usr/games/atc
+Loading of Library successful
+-- /usr/games/backgammon
+Loading of Library successful
+-- /usr/games/banner
+Loading of Library successful
+-- /usr/games/battlestar
+Loading of Library successful
+-- /usr/games/bcd
+Loading of Library successful
+-- /usr/games/boggle
+Loading of Library successful
+-- /usr/games/caesar
+Loading of Library successful
+-- /usr/games/canfield
+Loading of Library successful
+-- /usr/games/cfscores
+Loading of Library successful
+-- /usr/games/cgram
+Loading of Library successful
+-- /usr/games/colorbars
+Loading of Library successful
+-- /usr/games/cribbage
+Loading of Library successful
+-- /usr/games/dab
+Loading of Library successful
+-- /usr/games/dm
+Loading of Library successful
+-- /usr/games/factor
+Loading of Library successful
+-- /usr/games/fish
+Loading of Library successful
+-- /usr/games/fortune
+Loading of Library successful
+-- /usr/games/gomoku
+Loading of Library successful
+-- /usr/games/hack
+Loading of Library successful
+-- /usr/games/hals_end
+Loading of Library successful
+-- /usr/games/hangman
+Loading of Library successful
+-- /usr/games/hunt
+Loading of Library successful
+-- /usr/games/huntd
+Loading of Library successful
+-- /usr/games/larn
+Loading of Library successful
+-- /usr/games/mille
+Loading of Library successful
+-- /usr/games/monop
+Loading of Library successful
+-- /usr/games/morse
+Loading of Library successful
+-- /usr/games/number
+Loading of Library successful
+-- /usr/games/phantasia
+Loading of Library successful
+-- /usr/games/pig
+Loading of Library successful
+-- /usr/games/pom
+Loading of Library successful
+-- /usr/games/ppt
+Loading of Library successful
+-- /usr/games/primes
+Loading of Library successful
+-- /usr/games/quiz
+Loading of Library successful
+-- /usr/games/rain
+Loading of Library successful
+-- /usr/games/random
+Loading of Library successful
+-- /usr/games/robots
+Loading of Library successful
+-- /usr/games/rogue
+Loading of Library successful
+-- /usr/games/sail
+Loading of Library successful
+-- /usr/games/snake
+Loading of Library successful
+-- /usr/games/snscore
+Loading of Library successful
+-- /usr/games/strfile
+Loading of Library successful
+-- /usr/games/teachgammon
+Loading of Library successful
+-- /usr/games/testpat
+Loading of Library successful
+-- /usr/games/tetris
+Loading of Library successful
+-- /usr/games/trek
+Loading of Library successful
+-- /usr/games/unstr
+Loading of Library successful
+-- /usr/games/warp
+Loading of Library successful
+-- /usr/games/worm
+Loading of Library successful
+-- /usr/games/worms
+Loading of Library successful
+-- /usr/games/wump
+Loading of Library successful
+-- /usr/X11R7/bin/appres
+Loading of Library successful
+-- /usr/X11R7/bin/atobm
+Loading of Library successful
+-- /usr/X11R7/bin/bdftopcf
+Loading of Library successful
+-- /usr/X11R7/bin/bdftruncate
+Loading of Library successful
+-- /usr/X11R7/bin/beforelight
+Loading of Library successful
+-- /usr/X11R7/bin/bitmap
+Loading of Library successful
+-- /usr/X11R7/bin/bmtoa
+Loading of Library successful
+-- /usr/X11R7/bin/ctwm
+Loading of Library successful
+-- /usr/X11R7/bin/cvt
+Loading of Library successful
+-- /usr/X11R7/bin/cxpm
+Loading of Library successful
+-- /usr/X11R7/bin/dga
+Loading of Library successful
+-- /usr/X11R7/bin/editres
+Loading of Library successful
+-- /usr/X11R7/bin/fc-cache
+Loading of Library successful
+-- /usr/X11R7/bin/fc-cat
+Loading of Library successful
+-- /usr/X11R7/bin/fc-conflist
+Loading of Library successful
+-- /usr/X11R7/bin/fc-list
+Loading of Library successful
+-- /usr/X11R7/bin/fc-match
+Loading of Library successful
+-- /usr/X11R7/bin/fc-pattern
+Loading of Library successful
+-- /usr/X11R7/bin/fc-query
+Loading of Library successful
+-- /usr/X11R7/bin/fc-scan
+Loading of Library successful
+-- /usr/X11R7/bin/fc-validate
+Loading of Library successful
+-- /usr/X11R7/bin/fonttosfnt
+Loading of Library successful
+-- /usr/X11R7/bin/fslsfonts
+Loading of Library successful
+-- /usr/X11R7/bin/fstobdf
+Loading of Library successful
+-- /usr/X11R7/bin/glxgears
+Loading of Library successful
+-- /usr/X11R7/bin/glxinfo
+Loading of Library successful
+-- /usr/X11R7/bin/iceauth
+Loading of Library successful
+-- /usr/X11R7/bin/ico
+Loading of Library successful
+-- /usr/X11R7/bin/imake
+Loading of Library successful
+-- /usr/X11R7/bin/listres
+Loading of Library successful
+-- /usr/X11R7/bin/lndir
+Loading of Library successful
+-- /usr/X11R7/bin/luit
+Loading of Library successful
+-- /usr/X11R7/bin/makedepend
+Loading of Library successful
+-- /usr/X11R7/bin/makestrs
+Loading of Library successful
+-- /usr/X11R7/bin/mkfontscale
+Loading of Library successful
+-- /usr/X11R7/bin/oclock
+Loading of Library successful
+-- /usr/X11R7/bin/proxymngr
+Loading of Library successful
+-- /usr/X11R7/bin/revpath
+Loading of Library successful
+-- /usr/X11R7/bin/sessreg
+Loading of Library successful
+-- /usr/X11R7/bin/setxkbmap
+Loading of Library successful
+-- /usr/X11R7/bin/showfont
+Loading of Library successful
+-- /usr/X11R7/bin/showrgb
+Loading of Library successful
+-- /usr/X11R7/bin/smproxy
+Loading of Library successful
+-- /usr/X11R7/bin/ssh-askpass
+Loading of Library successful
+-- /usr/X11R7/bin/twm
+Loading of Library successful
+-- /usr/X11R7/bin/sxpm
+Loading of Library successful
+-- /usr/X11R7/bin/transset
+Loading of Library successful
+-- /usr/X11R7/bin/ucs2any
+Loading of Library successful
+-- /usr/X11R7/bin/viewres
+Loading of Library successful
+-- /usr/X11R7/bin/x11perf
+Loading of Library successful
+-- /usr/X11R7/bin/xauth
+Loading of Library successful
+-- /usr/X11R7/bin/xbiff
+Loading of Library successful
+-- /usr/X11R7/bin/xcalc
+Loading of Library successful
+-- /usr/X11R7/bin/xclipboard
+Loading of Library successful
+-- /usr/X11R7/bin/xclock
+Loading of Library successful
+-- /usr/X11R7/bin/xcmsdb
+Loading of Library successful
+-- /usr/X11R7/bin/xcompmgr
+Loading of Library successful
+-- /usr/X11R7/bin/xconsole
+Loading of Library successful
+-- /usr/X11R7/bin/xcutsel
+Loading of Library successful
+-- /usr/X11R7/bin/xditview
+Loading of Library successful
+-- /usr/X11R7/bin/xdm
+Loading of Library successful
+-- /usr/X11R7/bin/xdpyinfo
+Loading of Library successful
+-- /usr/X11R7/bin/xdriinfo
+Loading of Library successful
+-- /usr/X11R7/bin/xedit
+Loading of Library successful
+-- /usr/X11R7/bin/xev
+Loading of Library successful
+-- /usr/X11R7/bin/xeyes
+Loading of Library successful
+-- /usr/X11R7/bin/xfd
+Loading of Library successful
+-- /usr/X11R7/bin/xfindproxy
+Loading of Library successful
+-- /usr/X11R7/bin/xfontsel
+Loading of Library successful
+-- /usr/X11R7/bin/xfs
+Loading of Library successful
+-- /usr/X11R7/bin/xfsinfo
+Loading of Library successful
+-- /usr/X11R7/bin/xfwp
+Loading of Library successful
+-- /usr/X11R7/bin/xgamma
+Loading of Library successful
+-- /usr/X11R7/bin/xgc
+Loading of Library successful
+-- /usr/X11R7/bin/xhost
+Loading of Library successful
+-- /usr/X11R7/bin/xinit
+Loading of Library successful
+-- /usr/X11R7/bin/xinput
+Loading of Library successful
+-- /usr/X11R7/bin/xkbbell
+Loading of Library successful
+-- /usr/X11R7/bin/xkbcomp
+Loading of Library successful
+-- /usr/X11R7/bin/xkbevd
+Loading of Library successful
+-- /usr/X11R7/bin/xkbprint
+Loading of Library successful
+-- /usr/X11R7/bin/xkbvleds
+Loading of Library successful
+-- /usr/X11R7/bin/xkbwatch
+Loading of Library successful
+-- /usr/X11R7/bin/xkill
+Loading of Library successful
+-- /usr/X11R7/bin/xload
+Loading of Library successful
+-- /usr/X11R7/bin/xlogo
+Loading of Library successful
+-- /usr/X11R7/bin/xlsatoms
+Loading of Library successful
+-- /usr/X11R7/bin/xlsclients
+Loading of Library successful
+-- /usr/X11R7/bin/xlsfonts
+Loading of Library successful
+-- /usr/X11R7/bin/xmag
+Loading of Library successful
+-- /usr/X11R7/bin/xman
+Loading of Library successful
+-- /usr/X11R7/bin/xmessage
+Loading of Library successful
+-- /usr/X11R7/bin/xmh
+Loading of Library successful
+-- /usr/X11R7/bin/xmodmap
+Loading of Library successful
+-- /usr/X11R7/bin/xmore
+Loading of Library successful
+-- /usr/X11R7/bin/xprop
+Loading of Library successful
+-- /usr/X11R7/bin/xrandr
+Loading of Library successful
+-- /usr/X11R7/bin/xrdb
+Loading of Library successful
+-- /usr/X11R7/bin/xrefresh
+Loading of Library successful
+-- /usr/X11R7/bin/xset
+Loading of Library successful
+-- /usr/X11R7/bin/xsetmode
+Loading of Library successful
+-- /usr/X11R7/bin/xsetpointer
+Loading of Library successful
+-- /usr/X11R7/bin/xsetroot
+Loading of Library successful
+-- /usr/X11R7/bin/xsetwallpaper
+Loading of Library successful
+-- /usr/X11R7/bin/xsm
+Loading of Library successful
+-- /usr/X11R7/bin/xstdcmap
+Loading of Library successful
+-- /usr/X11R7/bin/xterm
+Loading of Library successful
+-- /usr/X11R7/bin/xvidtune
+Loading of Library successful
+-- /usr/X11R7/bin/xvinfo
+Loading of Library successful
+-- /usr/X11R7/bin/xwd
+Loading of Library successful
+-- /usr/X11R7/bin/xwininfo
+Loading of Library successful
+-- /usr/X11R7/bin/xwud
+Loading of Library successful
+-- /usr/X11R7/bin/Xnest
+Loading of Library successful
+-- /usr/X11R7/bin/Xorg
+Loading of Library successful
+-- /usr/X11R7/bin/Xvfb
+Loading of Library successful
+-- /usr/X11R7/bin/gtf
+Loading of Library successful
+       12.69 real         3.07 user         2.70 sys
+grep Load ./exec.log |wc -l
+    1466
+test# 
+
+
+
+test# cat apache_relink/Makefile 
+CC	:=	gcc
+CFLAGS	:=	-W -Wall
+LDFLAGS	:=	-lc ./apache2.so -Wl,-rpath=`pwd`
+
+all::
+	cp /usr/pkg/sbin/httpd ./apache2.so
+	wld -ls ./apache2.so
+	$(CC)  $(CFLAGS) ap2loglevel.c -o ap2loglevel $(LDFLAGS)
+
+test::
+	./ap2loglevel info
+
+clean::
+	rm ap2loglevel apache2.so -f
+test# cat apache_relink/ap2loglevel.c
+/**
+* Calling ap_get_server_banner() from /usr/sbin/apache2
+*
+* endrazine
+*/
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <string.h>
+
+char *ap_parse_log_level(const char *str, int *val);
+
+int main (int argc, char **argv){
+
+	int i = 0;
+	char *ret = 0;
+	if (argc < 2) {
+		printf("Usage: %s <loglevel>\n", argv[0]);
+		exit(EXIT_SUCCESS);
+	}
+
+	ret = ap_parse_log_level(argv[1], &i);
+	if (!ret) {
+		printf("log level: %d\n", i);
+	} else {
+		printf("%s\n", ret);
+	}
+	return 0;
+}
+
+test# 
+
+
+test# cat test_bsd 
+#!/bin/sh
+
+find `echo $PATH|tr ":" " "` -type f -exec file '{}' \; 2>/dev/null|grep -w ELF |grep -v rust|grep -v cargo|grep -v clippy-driver|grep dynamically|grep executable|awk -F ":" '{print $1}'|while read testbin
+do
+	echo "-- ${testbin}"
+	cp "${testbin}" ./testbin
+	wld --libify --no-init ./testbin
+	LD_PRELOAD="" ./loader ./testbin 2>&1
+done |tee -a exec.log
+test# 
+
+

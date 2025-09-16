@@ -1,0 +1,672 @@
+diff --git a/src/Makefile b/src/Makefile
+index 5f0c4da..4ed70c3 100644
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -8,28 +8,28 @@
+ #
+ 
+ all::
+-	cd wcc && make CFLAGS=" $(CFLAGS)"
+-	cd wld && make CFLAGS=" $(CFLAGS)"
+-	cd wsh && make CFLAGS=" $(CFLAGS)"
+-	cd wldd && make CFLAGS=" $(CFLAGS)"
+-	cd tools && make CFLAGS=" $(CFLAGS)"
++#	cd wcc && make CFLAGS=" $(CFLAGS)"
++	cd wld && gmake CFLAGS="-I/usr/pkg/include -W -Wall -Wno-discarded-qualifiers -Wno-int-conversion -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -fpie -pie -fPIC -g3 -ggdb -I../../include -I./include/sflib/ -I./include -I../../include/ -Wno-incompatible-pointer-types -fstack-protector-all -Wl,-z,relro,-z,now -DPACKAGE -DPACKAGE_VERSION -rdynamic -D_FORTIFY_SOURCE=2 -O0 -masm=intel" LDFLAGS="-L/usr/pkg/lib -Wl,-rpath,/usr/pkg/lib"
++	cd wsh && gmake CFLAGS="-I/usr/pkg/include -W -Wall -Wno-discarded-qualifiers -Wno-int-conversion -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -fpie -pie -fPIC -g3 -ggdb -I../../include -I./include/sflib/ -I./include -I../../include/ -Wno-incompatible-pointer-types -fstack-protector-all -Wl,-z,relro,-z,now -DPACKAGE -DPACKAGE_VERSION -rdynamic -D_FORTIFY_SOURCE=2 -O0 -masm=intel" LDFLAGS="-L/usr/pkg/lib -Wl,-rpath,/usr/pkg/lib"
++	cd wldd && gmake CFLAGS="-I/usr/pkg/include -W -Wall -Wno-discarded-qualifiers -Wno-int-conversion -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -fpie -pie -fPIC -g3 -ggdb -I../../include -I./include/sflib/ -I./include -I../../include/ -Wno-incompatible-pointer-types -fstack-protector-all -Wl,-z,relro,-z,now -DPACKAGE -DPACKAGE_VERSION -rdynamic -D_FORTIFY_SOURCE=2 -O0 -masm=intel" LDFLAGS="-L/usr/pkg/lib -Wl,-rpath,/usr/pkg/lib"
++	cd tools && gmake CFLAGS="-I/usr/pkg/include -W -Wall -Wno-discarded-qualifiers -Wno-int-conversion -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -fpie -pie -fPIC -g3 -ggdb -I../../include -I./include/sflib/ -I./include -I../../include/ -Wno-incompatible-pointer-types -fstack-protector-all -Wl,-z,relro,-z,now -DPACKAGE -DPACKAGE_VERSION -rdynamic -D_FORTIFY_SOURCE=2 -O0 -masm=intel" LDFLAGS="-L/usr/pkg/lib -Wl,-rpath,/usr/pkg/lib"
+ 
+ clean:
+-	cd wcc && make clean
+-	cd wld && make clean
+-	cd wsh && make clean
+-	cd wldd && make clean
+-	cd tools && make clean
++#	cd wcc && make clean
++	cd wld && gmake clean -i
++	cd wsh && gmake clean -i
++	cd wldd && gmake clean -i
++	cd tools && gmake clean -i
+ 
+ install:
+-	cd wcc && make install
+-	cd wld && make install
+-	cd wsh && make install
+-	cd tools && make install
++#	cd wcc && make install
++	cd wld && gmake install
++	cd wsh && gmake install
++	cd tools && gmake install
+ 
+ uninstall:
+-	cd wcc && make uninstall
+-	cd wld && make uninstall
+-	cd wsh && make uninstall
+-	cd tools && make uninstall
++#	cd wcc && make uninstall
++	cd wld && gmake uninstall
++	cd wsh && gmake uninstall
++	cd tools && gmake uninstall
+ 
+diff --git a/src/wcc/wcc.c b/src/wcc/wcc.c
+index da4e001..9617a50 100644
+--- a/src/wcc/wcc.c
++++ b/src/wcc/wcc.c
+@@ -41,7 +41,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <sys/mman.h>
+-#include <sys/procfs.h>
++#include <miscfs/procfs/procfs.h>
+ #include <sys/stat.h>
+ #include <sys/types.h>
+ #include <sys/ucontext.h>
+@@ -73,6 +73,47 @@
+ 
+ #define DEFAULT_STRNDX_SIZE 4096
+ 
++
++#ifdef __NetBSD__
++/* NetBSD compatibility definitions */
++#ifndef R_X86_64_NUM
++#define R_X86_64_NUM 43
++#endif
++#ifndef R_386_NUM
++#define R_386_NUM 44
++#endif
++#ifndef R_386_NONE
++#define R_386_NONE 0
++#endif
++#ifndef R_386_32
++#define R_386_32 1
++#endif
++#ifndef R_386_PC32
++#define R_386_PC32 2
++#endif
++#ifndef R_386_GOT32
++#define R_386_GOT32 3
++#endif
++#ifndef R_386_PLT32
++#define R_386_PLT32 4
++#endif
++#ifndef R_386_COPY
++#define R_386_COPY 5
++#endif
++#ifndef R_386_GLOB_DAT
++#define R_386_GLOB_DAT 6
++#endif
++#define R_386_JMP_SLOT 7
++#ifndef R_386_RELATIVE
++#define R_386_RELATIVE 8
++#endif
++#ifndef R_386_GOTOFF
++#define R_386_GOTOFF 9
++#endif
++#ifndef R_386_GOTPC
++#define R_386_GOTPC 10
++#endif
++#endif
+ // Valid flags for msec_t->flags
+ #define FLAG_BSS        1
+ #define FLAG_NOBIT      2
+@@ -4644,3 +4685,43 @@ int main(int argc, char **argv)
+ 
+ 	return 0;
+ }
++
++#ifdef __NetBSD__
++#ifndef R_X86_64_NUM
++#define R_X86_64_NUM 43
++#endif
++#ifndef R_386_NUM
++#define R_386_NUM 44
++#endif
++#ifndef R_386_NONE
++#define R_386_NONE 0
++#endif
++#ifndef R_386_32
++#define R_386_32 1
++#endif
++#ifndef R_386_PC32
++#define R_386_PC32 2
++#endif
++#ifndef R_386_GOT32
++#define R_386_GOT32 3
++#endif
++#ifndef R_386_PLT32
++#define R_386_PLT32 4
++#endif
++#ifndef R_386_COPY
++#define R_386_COPY 5
++#endif
++#ifndef R_386_GLOB_DAT
++#define R_386_GLOB_DAT 6
++#endif
++#define R_386_JMP_SLOT 7
++#ifndef R_386_RELATIVE
++#define R_386_RELATIVE 8
++#endif
++#ifndef R_386_GOTOFF
++#define R_386_GOTOFF 9
++#endif
++#ifndef R_386_GOTPC
++#define R_386_GOTPC 10
++#endif
++#endif
+diff --git a/src/wld/Makefile b/src/wld/Makefile
+index d0fefb5..4433fdb 100644
+--- a/src/wld/Makefile
++++ b/src/wld/Makefile
+@@ -20,7 +20,7 @@ CFLAGS	:= -W -Wall -Wno-discarded-qualifiers -Wno-int-conversion -Wno-unused-par
+ 
+ all::
+ 	$(CC) $(CFLAGS) wld.c -o wld.o -c
+-	$(CC) $(CFLAGS) main.c wld.o -o wld -lbfd
++	$(CC) $(CFLAGS) main.c wld.o -o wld /usr/pkg/lib/libbfd.a
+ #	$(CC) $(CFLAGS) main.c wld.o -o wld32 -lbfd -m32
+ 
+ 	cp wld ../../bin/
+diff --git a/src/wsh/Makefile b/src/wsh/Makefile
+index 542655c..51cda22 100644
+--- a/src/wsh/Makefile
++++ b/src/wsh/Makefile
+@@ -26,8 +26,10 @@ endif
+ 
+ all::
+ 	cd librustdemangle && cargo build --release
+-	cd openlibm && make CFLAGS="-fpie -fPIC"
+-	cd lua && make linux CFLAGS="-fpie -fPIC"
++	cd openlibm && gmake
++#	cd lua && make lin CFLAGS="-fpie -fPIC"
++	cd lua && gmake bsd CFLAGS="-I/usr/pkg/include -W -Wall -Wno-discarded-qualifiers -Wno-int-conversion -Wno-unused-parameter -Wno-unused-function -Wno-unused-result -fpie -pie -fPIC -g3 -ggdb -I../../include -I./include/sflib/ -I./include -I../../include/ -Wno-incompatible-pointer-types -fstack-protector-all -Wl,-z,relro,-z,now -DPACKAGE -DPACKAGE_VERSION -rdynamic -D_FORTIFY_SOURCE=2 -O0 -masm=intel" LDFLAGS="-L/usr/pkg/lib -Wl,-rpath,/usr/pkg/lib"
++
+ 	$(CC) $(CFLAGS) wsh.c -o wsh.o -c -fpie -fPIC -ldl -lreadline
+ 	$(CC) $(CFLAGS) wshmain.c -o wshmain.o -c -fpie -fPIC -ldl -lreadline
+ 	$(CC) $(CFLAGS) helper.c -o helper.o -c -fpie -fPIC
+@@ -35,9 +37,9 @@ all::
+ 	$(CC) $(CFLAGS) wsh.o helper.o linenoise.o -shared -fPIC -o libwitch.so
+ 	ar cr libwitch.a wsh.o helper.o linenoise.o
+ 	$(CC) $(CFLAGS) elfloader64.c -o elfloader64.o -c
+-	$(CC) $(CFLAGS) ../wld/wld.o elfloader64.o wsh.o helper.o linenoise.o wshmain.o -o wsh $(WLINK) -liberty $(OBJLIB) -ldl
+-	$(CC) $(CFLAGS) ../wld/wld.o elfloader64.o wsh.o helper.o linenoise.o wshmain.o -o wsh-static-`uname -m` $(WLINK) -liberty $(OBJLIB) -static
+-	$(CC) $(CFLAGS) ../wld/wld.o elfloader64.o wsh.o helper.o linenoise.o wshmain.o -o wsh-`uname -m` $(WLINK) -liberty $(OBJLIB) -ldl -Wl,-rpath=/tmp/wsh/`uname -m`/,-rpath=/tmp/wsh/,-rpath=.
++	$(CC) $(CFLAGS) ../wld/wld.o elfloader64.o wsh.o helper.o linenoise.o wshmain.o -o wsh $(WLINK)  $(OBJLIB) -lpthread
++	$(CC) $(CFLAGS) ../wld/wld.o elfloader64.o wsh.o helper.o linenoise.o wshmain.o -o wsh-static-`uname -m` $(WLINK) -lpthread $(OBJLIB) -static
++#	$(CC) $(CFLAGS) ../wld/wld.o elfloader64.o wsh.o helper.o linenoise.o wshmain.o -o wsh-`uname -m` $(WLINK) -liberty $(OBJLIB) -ldl -Wl,-rpath=/tmp/wsh/`uname -m`/,-rpath=/tmp/wsh/,-rpath=.
+ 	cp wsh libwsh.so
+ 	../wld/wld -l libwsh.so
+ 	cp wsh ../../bin/
+diff --git a/src/wsh/elfloader64.c b/src/wsh/elfloader64.c
+index 2ad9455..a536d5c 100644
+--- a/src/wsh/elfloader64.c
++++ b/src/wsh/elfloader64.c
+@@ -454,10 +454,11 @@ void *elf_load(char *elf_start, unsigned int size, char *libname)
+                 printf(" !! ERROR: parsing failed : no Segments in ELF in %s() at %s:%d\n", __func__, __FILE__, __LINE__);
+         }
+ 
+-        printf(" -- load address:   0x%lx\n", phdr[0].p_vaddr & 0xffffffff0000);
+-        load_address = phdr[0].p_vaddr & 0xffffffff0000 ? phdr[0].p_vaddr & 0xffffffff0000 : 0x400000;
++ //       printf(" -- load address:   0x%lx\n", phdr[0].p_vaddr & 0xffffffff0000);
++        load_address = phdr[0].p_vaddr & 0xffffffff0000 ? phdr[0].p_vaddr & 0xffffffff0000 : 0x20000000;
++	printf(" -- load address: %p\n", load_address);
+ 
+-	raw = mmap(load_address, size, PROT_READ | PROT_WRITE | PROT_EXEC, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, 0, 0);
++	raw = mmap(load_address, size, PROT_READ | PROT_WRITE /*| PROT_EXEC*/, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, 0, 0);
+ 
+ 	if (!raw) {
+                 printf(" !! ERROR: mmap() failed : %s in %s() at %s:%d\n", strerror(errno), __func__, __FILE__, __LINE__);
+@@ -605,8 +606,8 @@ int userland_load_binary(char *fname)
+ 		return -1;
+ 	}
+ 
+-	switch (map[EI_CLASS]) {
+-	case ELFCLASS64:
++//	switch (map[EI_CLASS]) {
++//	case ELFCLASS64:
+ 		char *raw = calloc(1, sb.st_size+MIN_MAP_SIZE);
+ 		if(!raw){
+ 			printf("!! ERROR: couldn't calloc() %s : %s\n", fname, strerror(errno));
+@@ -615,11 +616,11 @@ int userland_load_binary(char *fname)
+ 		memcpy(raw, map, sb.st_size);
+ 	
+ 		return elf_load(raw, sb.st_size+MIN_MAP_SIZE, fname);
+-	case ELFCLASS32:
+-	default:
+-		printf("!! ERROR: unknown ELF class\n");
+-		return -1;
+-	}
++//	case ELFCLASS32:
++//	default:
++//		printf("!! ERROR: unknown ELF class\n");
++//		return -1;
++//	}
+ 
+ 	munmap(map, sb.st_size);
+ 	close(fd);
+diff --git a/src/wsh/include/libwitch/wsh.h b/src/wsh/include/libwitch/wsh.h
+index d3df295..794a9fa 100644
+--- a/src/wsh/include/libwitch/wsh.h
++++ b/src/wsh/include/libwitch/wsh.h
+@@ -29,7 +29,7 @@
+ */
+ 
+ #define _GNU_SOURCE
+-#include <sys/prctl.h>
++//#include <sys/prctl.h>
+ #include <setjmp.h>
+ #include <link.h>
+ #include <stdlib.h>
+@@ -53,7 +53,7 @@
+ #include <ctype.h>
+ #include <pthread.h>
+ #include <sys/resource.h>
+-#include <sys/sendfile.h>
++//#include <sys/sendfile.h>
+ #include <sys/ptrace.h>
+ 
+ #ifdef __GLIBC__
+diff --git a/src/wsh/netbsd_compat.h b/src/wsh/netbsd_compat.h
+new file mode 100644
+index 0000000..4501972
+--- /dev/null
++++ b/src/wsh/netbsd_compat.h
+@@ -0,0 +1,112 @@
++#ifndef NETBSD_COMPAT_H
++#define NETBSD_COMPAT_H
++
++#ifdef __NetBSD__
++
++#include <sys/types.h>
++#include <unistd.h>
++#include <stddef.h>
++
++/* DT_* constants */
++#ifndef DT_PROCNUM
++#define DT_PROCNUM 0x37
++#endif
++
++/* PTRACE constants - NetBSD uses different names */
++#ifndef PTRACE_TRACEME
++#define PTRACE_TRACEME PT_TRACE_ME
++#endif
++
++#ifndef PTRACE_CONT
++#define PTRACE_CONT PT_CONTINUE
++#endif
++
++#ifndef PTRACE_SETOPTIONS
++#define PTRACE_SETOPTIONS PT_SET_EVENT_MASK
++#endif
++
++#ifndef PTRACE_GETSIGINFO
++#define PTRACE_GETSIGINFO PT_GET_SIGINFO
++#endif
++
++/* PTRACE_O_* options - NetBSD equivalents or stubs */
++#ifndef PTRACE_O_TRACEFORK
++#define PTRACE_O_TRACEFORK PTRACE_FORK
++#endif
++
++#ifndef PTRACE_O_TRACEVFORK
++#define PTRACE_O_TRACEVFORK PTRACE_VFORK
++#endif
++
++#ifndef PTRACE_O_TRACECLONE
++#define PTRACE_O_TRACECLONE 0  /* Not available on NetBSD */
++#endif
++
++#ifndef PTRACE_O_TRACEEXEC
++#define PTRACE_O_TRACEEXEC 0  /* Stub - not available on NetBSD */
++#endif
++
++#ifndef PTRACE_O_TRACEVFORKDONE
++#define PTRACE_O_TRACEVFORKDONE PTRACE_VFORK_DONE
++#endif
++
++#ifndef PTRACE_O_TRACEEXIT
++#define PTRACE_O_TRACEEXIT 0  /* Stub - not available on NetBSD */
++#endif
++
++/* CPU set compatibility - disable on NetBSD */
++#ifndef cpu_set_t
++typedef int cpu_set_t;  /* Dummy type */
++#endif
++
++#define CPU_ZERO(set) do { *(set) = 0; } while(0)
++#define CPU_SET(cpu, set) do { *(set) |= (1 << (cpu)); } while(0)
++
++/* Stub sched_setaffinity for NetBSD */
++static inline int wcc_sched_setaffinity(pid_t pid, size_t cpusetsize, const cpu_set_t *mask) {
++    /* NetBSD doesn't have sched_setaffinity, return success */
++    return 0;
++}
++#define sched_setaffinity wcc_sched_setaffinity
++
++/* Register names - NetBSD uses different names */
++#ifndef REG_RIP
++#ifdef _REG_RIP
++#define REG_RIP _REG_RIP
++#else
++#define REG_RIP 16  /* Common x86_64 RIP register index */
++#endif
++#endif
++
++/* mcontext_t member compatibility */
++#define gregs __gregs
++
++/* prctl compatibility - NetBSD doesn't have prctl, provide stubs */
++#ifndef PR_SET_DUMPABLE
++#define PR_SET_DUMPABLE 4
++#endif
++
++#ifndef PR_SET_NAME
++#define PR_SET_NAME 15
++#endif
++
++/* Stub prctl function for NetBSD */
++static inline int prctl(int option, ...) {
++    /* NetBSD doesn't have prctl, return success for non-critical operations */
++    return 0;
++}
++
++#endif /* __NetBSD__ */
++#endif /* NETBSD_COMPAT_H */
++
++/* environ declaration for NetBSD */
++#ifndef environ
++extern char **environ;
++#endif
++
++
++/* environ declaration for NetBSD */
++#ifndef environ
++extern char **environ;
++#endif
++
+diff --git a/src/wsh/scripts/INDEX b/src/wsh/scripts/INDEX
+index ae286ef..17b8e2d 100644
+--- a/src/wsh/scripts/INDEX
++++ b/src/wsh/scripts/INDEX
+@@ -6,6 +6,6 @@ script("/usr/share/wcc/scripts/scope")
+ script("/usr/share/wcc/scripts/search")
+ script("/usr/share/wcc/scripts/searchobj")
+ script("/usr/share/wcc/scripts/hexdump")
+-script("/usr/share/wcc/scripts/annotate")
++-- script("/usr/share/wcc/scripts/annotate")
+ script("/usr/share/wcc/scripts/memory")
+ 
+diff --git a/src/wsh/wsh.c b/src/wsh/wsh.c
+index 7410ab5..797c286 100644
+--- a/src/wsh/wsh.c
++++ b/src/wsh/wsh.c
+@@ -1,3 +1,13 @@
++//#define __GLIBC__ 1
++
++#ifdef __NetBSD__
++#include "netbsd_compat.h"
++
++void *___lwp_park60(void) {}
++void _rtld_exclusive_enter(void) {}
++void _rtld_exclusive_exit(void) {}
++
++#endif
+ /**
+ *
+ * Witchcraft Compiler Collection
+@@ -37,7 +47,7 @@
+ #include <utlist.h>
+ #include <libgen.h>	// For basename()
+ #include <lauxlib.h>
+-#include <sys/sendfile.h> // For sendfile()
++//#include <sys/sendfile.h> // For sendfile()
+ #include <string.h>
+ #include <regex.h>
+ #include <link.h>
+@@ -160,6 +170,12 @@ uint64_t get_esr_from_reserved(void *reserved, size_t reserved_size) {
+ 
+ learn_t *protorecords = NULL;
+ 
++
++//int userland_load_binary(char *fname)
++//{
++//	return -1;
++//}
++
+ /**
+ * Main wsh context
+ */
+@@ -380,6 +396,10 @@ void hexdump(uint8_t * data, size_t size, size_t colorstart, size_t color_len)
+ */
+ static unsigned long int resolve_addr(char *symbol, char *libname)
+ {
++// Temporary NetBSD fix
++return -1;
++
++
+ 	unsigned long int ret = 0;
+ 	struct link_map *handle = 0;
+ 	Dl_info dli;
+@@ -388,13 +408,15 @@ static unsigned long int resolve_addr(char *symbol, char *libname)
+ 		return -1;
+ 	}
+ 
+-	handle = dlopen(libname, wsh->opt_global ? RTLD_NOW | RTLD_GLOBAL : RTLD_NOW);
++	handle = dlopen(libname, RTLD_NOW|RTLD_NOLOAD );
+ 	if (!handle) {
+ 		fprintf(stderr, "ERROR: %s\n", dlerror());
+ 		_Exit(EXIT_FAILURE);
+ 	}
+ 
+-	dlerror();		/* Clear any existing error */
++	dlerror();		// Clear any existing error 
++
++//handle = RTLD_DEFAULT;
+ 
+ 	ret = (unsigned long int) dlsym(handle, symbol);
+ 
+@@ -3009,7 +3031,7 @@ char* universal_demangle(const char* symbol) {
+         // C++ symbol - try different flag combinations
+         
+         // Try without parameters first
+-        demangled = cplus_demangle(symbol, DMGL_ANSI);
++      //  demangled = cplus_demangle(symbol, DMGL_ANSI);
+         
+         if (demangled) {
+             // Still might have parameters, clean up
+@@ -3270,7 +3292,40 @@ static int sym_callback(struct dl_phdr_info *info, size_t size, void *data)
+         }
+         return 0; // Continue iteration but skip ourselves
+     }
+-    
++/*
++    // Do not parse libptread.so : it blocks on NetBSD
++    if(libname && !strncmp(libname,"/usr/lib/libpthread.so", 22)) {
++        if (wsh->opt_verbose) {
++            printf("  * Skipping /usr/lib/libpthread.so\n");
++        }
++	return 0; // Continue iteration but skip libpthread
++    }
++
++    // Do not parse /usr/lib/libgcc_s.so.1 : it blocks on NetBSD
++    if(libname && !strncmp(libname,"/usr/lib/libgcc_s.so", 20)) {
++        if (wsh->opt_verbose) {
++            printf("  * Skipping /usr/lib/libgcc_s.so.1\n");
++        }
++        return 0; // Continue iteration but skip library
++    }
++
++
++    // Do not parse /usr/lib/libc.so : it blocks on NetBSD
++    if(libname && !strncmp(libname,"/usr/lib/libc.so", 16)) {
++        if (wsh->opt_verbose) {
++            printf("  * Skipping /usr/lib/libc.so\n");
++        }
++        return 0; // Continue iteration but skip library
++    }
++
++    // Do not parse /usr/libexec/ld.elf_so : it blocks on NetBSD
++    if(libname && !strncmp(libname,"/usr/libexec/ld.elf_so", 20)) {
++        if (wsh->opt_verbose) {
++            printf("  * Skipping /usr/libexec/ld.elf_so\n");
++        }
++        return 0; // Continue iteration but skip library
++    }
++*/    
+     // Also skip if it looks like wsh
+     if (libname && (strstr(libname, "/wsh") || !strcmp(libname, "wsh"))) {
+         if (wsh->opt_verbose) {
+@@ -5826,6 +5881,124 @@ int mk_lib(char *name)
+ * Attempt to patch a ET_EXEC binary as ET_DYN,
+ * making it suitable for use with dlopen()
+ */
++#include <sys/types.h>
++#include <sys/stat.h>
++#include <fcntl.h>
++#include <unistd.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <libgen.h>
++#include <errno.h>
++
++int attempt_to_patch(char *libname)
++{
++    struct stat sb;
++    int fdin = 0, fdout = 0;
++    ssize_t bytes_read, bytes_written;
++    char *tmp_dirname = NULL;
++    char *outlib = NULL;
++    char buffer[4096]; // 4KB buffer for copying
++
++    /**
++     * Verify file exists
++     */
++    if (stat(libname, &sb) == -1) {
++        if (wsh->opt_verbose) {
++            printf("WARNING: %s file not found\n", libname);
++        }
++        return 0; // Fail
++    }
++
++    fdin = open(libname, O_RDONLY, 0700);
++    if (fdin < 0) {
++        fprintf(stderr, "ERROR: open(%s, O_RDONLY) %s\n", libname, strerror(errno));
++        return 0; // Fail
++    }
++
++    /**
++     * Create temporary directory under /tmp/
++     */
++    tmp_dirname = calloc(20, 1);
++    if (!tmp_dirname) {
++        fprintf(stderr, "ERROR: calloc() failed\n");
++        close(fdin);
++        return 0; // Fail
++    }
++    snprintf(tmp_dirname, 19, "/tmp/.wsh-%u", getpid());
++    if (mkdir(tmp_dirname, 0700) != 0) {
++        fprintf(stderr, "ERROR: mkdir(%s, ...) %s\n", tmp_dirname, strerror(errno));
++        free(tmp_dirname);
++        close(fdin);
++        return 0; // Fail
++    }
++
++    /**
++     * Open destination file
++     */
++    outlib = calloc(1, 300);
++    if (!outlib) {
++        fprintf(stderr, "ERROR: calloc() failed\n");
++        free(tmp_dirname);
++        close(fdin);
++        return 0; // Fail
++    }
++    snprintf(outlib, 299, "/%s/%s", tmp_dirname, basename(libname));
++    printf(" ** libifying %s to %s (%lu bytes)\n", libname, outlib, sb.st_size);
++
++    fdout = open(outlib, O_RDWR | O_CREAT | O_TRUNC, 0700);
++    if (fdout < 0) {
++        fprintf(stderr, "ERROR: open(%s, O_RDWR) %s\n", outlib, strerror(errno));
++        free(tmp_dirname);
++        free(outlib);
++        close(fdin);
++        return 0; // Fail
++    }
++
++    /**
++     * Copy binary using read/write loop
++     */
++    while ((bytes_read = read(fdin, buffer, sizeof(buffer))) > 0) {
++        bytes_written = write(fdout, buffer, bytes_read);
++        if (bytes_written != bytes_read) {
++            fprintf(stderr, "ERROR: write() failed: %s\n", strerror(errno));
++            free(tmp_dirname);
++            free(outlib);
++            close(fdin);
++            close(fdout);
++            return 0; // Fail
++        }
++    }
++    if (bytes_read < 0) {
++        fprintf(stderr, "ERROR: read() failed: %s\n", strerror(errno));
++        free(tmp_dirname);
++        free(outlib);
++        close(fdin);
++        close(fdout);
++        return 0; // Fail
++    }
++
++    close(fdin);
++    close(fdout);
++
++    /**
++     * Patch ET_EXEC into ET_DYN
++     */
++    mk_lib(outlib, 1, 1, 1, 0);
++    if (wsh->libified++ != 0) {
++        printf("\n\n Libifying more than one (ET_EXEC) ELF per process may lead to crashes...\n\n");
++    }
++
++    int ret = dlopen(outlib, wsh->opt_global ? RTLD_NOW | RTLD_GLOBAL : RTLD_NOW);
++
++    // Cleanup temporary files (optional)
++    free(tmp_dirname);
++    free(outlib);
++
++    return ret;
++}
++
++#ifdef DONOTUSE
+ int attempt_to_patch(char *libname)
+ {
+ 	struct stat sb;
+@@ -5879,7 +6052,7 @@ int attempt_to_patch(char *libname)
+ 	/**
+ 	* Copy binary under newly created directory, with Zero copy data (sendfile())
+ 	*/
+-	copied = sendfile(fdout, fdin, 0, sb.st_size);
++//	copied = sendfile(fdout, fdin, 0, sb.st_size);
+ 	if(copied != sb.st_size){
+ 		fprintf(stderr, "ERROR: sendfile(); Copy failed: %s\n", strerror(errno));
+ 		return 0; // Fail
+@@ -5899,7 +6072,7 @@ int attempt_to_patch(char *libname)
+ 
+ 	return dlopen(outlib, wsh->opt_global ? RTLD_NOW | RTLD_GLOBAL : RTLD_NOW);
+ }
+-
++#endif
+ 
+ /**
+ * Do load a shared binary into the address space
+diff --git a/src/wsh/wshmain.c b/src/wsh/wshmain.c
+index e3bf4ab..645fd2f 100644
+--- a/src/wsh/wshmain.c
++++ b/src/wsh/wshmain.c
+@@ -1,3 +1,6 @@
++#ifdef __NetBSD__
++#include "netbsd_compat.h"
++#endif
+ /**
+ *
+ * Witchcraft Compiler Collection
